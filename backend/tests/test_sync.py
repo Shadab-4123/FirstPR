@@ -8,13 +8,14 @@ import httpx
 import respx
 from sqlalchemy import select
 
-from app.db.models import Issue
+from app.db.models import Issue, Repo
 from app.github.client import GitHubClient
 from app.sync.discover import MAX_QUERY_CHARS, batch_repo_queries
-from app.sync.mapping import map_repo
+from app.sync.mapping import map_issue, map_repo
 from app.sync.run import SyncStats, run_sync, sync_big_repo_bugs
 from app.sync.runs import Deadline
-from app.sync.upsert import upsert_repo
+from app.sync.upsert import upsert_issue, upsert_repo
+from tests.fixture_repo import REPO_STARS
 
 BASE = "https://api.github.com"
 
@@ -108,3 +109,20 @@ async def test_no_new_language_starts_when_requests_are_nearly_gone(db_session_f
                              lookback_days=30, min_stars=10)
     assert run.status == "succeeded"
     assert not respx.calls
+
+
+def test_a_recreated_repo_takes_over_its_name(db_session_factory, fixture):
+    """Deleted and recreated on GitHub: same full_name, new github_id."""
+    old = map_repo(fixture("repo.json"))
+    new = {**old, "github_id": old["github_id"] + 1}
+    with db_session_factory() as db:
+        old_id = upsert_repo(db, old, etag=None)
+        item = copy.deepcopy(fixture("search_issues_python.json")["items"][0])
+        issue_id = upsert_issue(db, map_issue(item, old_id, repo_stars=REPO_STARS))
+        new_id = upsert_repo(db, new, etag=None)
+        db.commit()
+
+        assert new_id != old_id
+        assert db.get(Repo, new_id).full_name == old["full_name"]
+        assert db.get(Repo, old_id).full_name != old["full_name"]
+        assert db.get(Issue, issue_id).state == "gone"

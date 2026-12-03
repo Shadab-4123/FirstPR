@@ -44,7 +44,7 @@ from app.sync.scoring import rescore_issues
 log = logging.getLogger("firstpr.recheck")
 
 CLAIM_LOOKBACK = timedelta(days=30)  # an "I'll take this" from last year doesn't count
-GONE_STATUSES = (301, 404, 410)
+GONE_STATUSES = (301, 404, 410, 451)  # 451: taken down for legal reasons (DMCA)
 COMMIT_EVERY = 50
 # Requests the re-check leaves for the sync that runs after it in the same hour.
 KEEP_FOR_SYNC = 2000
@@ -88,7 +88,7 @@ async def recheck_issue(
             full_name, issue.number, etag=None if body_is_short else issue.etag
         )
     except GitHubError as exc:
-        if exc.status not in GONE_STATUSES:
+        if not _is_gone(exc):
             raise
         db.execute(
             update(Issue).where(Issue.id == issue.id).values(
@@ -188,6 +188,15 @@ async def run_recheck(
             log.info("recheck finished", extra={"status": run.status, **stats.__dict__,
                                                  "github_requests": client.requests_made})
         return run
+
+
+def _is_gone(exc: GitHubError) -> bool:
+    """Deleted, hidden, transferred, or a repo GitHub has blocked (403 "Repository access
+    blocked", e.g. a terms-of-service takedown). Any other 403 is our problem, not the
+    issue's, so it still fails the run."""
+    if exc.status in GONE_STATUSES:
+        return True
+    return exc.status == 403 and "access blocked" in exc.message.lower()
 
 
 def _record_progress(run: SyncRun, stats: RecheckStats) -> None:

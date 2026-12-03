@@ -9,7 +9,7 @@ import respx
 from sqlalchemy import select, update
 
 from app.db.models import Issue, SyncRun
-from app.github.client import GitHubClient
+from app.github.client import GitHubClient, GitHubError
 from app.scoring.classify import contributor_level
 from app.sync.mapping import map_issue, map_repo
 from app.sync.recheck import run_recheck
@@ -123,6 +123,26 @@ async def test_deleted_issue_is_marked_gone(seeded):
 
     issue = _issue(factory, issue_id)
     assert issue.state == "gone" and not issue.is_available
+
+
+@respx.mock
+async def test_issue_in_a_blocked_repo_is_marked_gone(seeded):
+    factory, _, issue_id, url = seeded
+    respx.get(url).respond(403, json={"message": "Repository access blocked"})
+    run = await _recheck(factory)
+
+    assert run.status == "succeeded"
+    assert _issue(factory, issue_id).state == "gone"
+
+
+@respx.mock
+async def test_any_other_403_still_fails_the_run(seeded):
+    factory, _, issue_id, url = seeded
+    respx.get(url).respond(403, json={"message": "Resource not accessible by token"})
+    with pytest.raises(GitHubError):
+        await _recheck(factory)
+
+    assert _issue(factory, issue_id).state == "open"
 
 
 @respx.mock

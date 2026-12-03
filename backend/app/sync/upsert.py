@@ -13,6 +13,7 @@ from app.scoring.health import score_repo_health
 
 
 def upsert_repo(db: Session, row: dict[str, Any], etag: str | None) -> int:
+    _free_name_held_by_old_repo(db, row["full_name"], row["github_id"])
     values = {**row, "etag": etag, "fetched_at": datetime.now(UTC)}
     insert_stmt = insert(Repo).values(**values)
     stmt = insert_stmt.on_conflict_do_update(
@@ -20,6 +21,22 @@ def upsert_repo(db: Session, row: dict[str, Any], etag: str | None) -> int:
         set_={k: insert_stmt.excluded[k] for k in values if k != "github_id"},
     ).returning(Repo.id)
     return db.execute(stmt).scalar_one()
+
+
+def _free_name_held_by_old_repo(db: Session, full_name: str, github_id: int) -> None:
+    """A repo deleted and recreated (or another repo renamed into its name) comes back
+    with the same full_name but a new github_id, which would break the unique full_name.
+    The stored row is a repo that no longer exists under that name: rename it out of the
+    way and hide its open issues. The re-check would find them gone anyway."""
+    old_id = db.execute(
+        select(Repo.id).where(Repo.full_name == full_name, Repo.github_id != github_id)
+    ).scalar_one_or_none()
+    if old_id is None:
+        return
+    db.execute(update(Repo).where(Repo.id == old_id).values(
+        full_name=f"{full_name}~replaced-{old_id}"))
+    db.execute(update(Issue).where(Issue.repo_id == old_id, Issue.state == "open").values(
+        state="gone", is_available=False, unavailable_reason="closed"))
 
 
 def touch_repo(db: Session, repo_id: int) -> None:
