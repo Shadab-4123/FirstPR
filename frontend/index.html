@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#faf6ee" />
+    <meta name="theme-color" content="#ffffff" />
     <script>
       // Pick the theme before the page draws (see src/lib/theme.ts): a saved choice, else the device's.
       ;(() => {
@@ -15,7 +15,7 @@
         const media = matchMedia('(prefers-color-scheme: dark)')
         const apply = (theme) => {
           document.documentElement.dataset.theme = theme
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#16140f' : '#faf6ee')
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#151b23' : '#ffffff')
         }
         apply(saved === 'light' || saved === 'dark' ? saved : media.matches ? 'dark' : 'light')
         // No saved choice yet: keep following the device if it switches (e.g. at sunset).
@@ -33,7 +33,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <title>FirstPR</title>

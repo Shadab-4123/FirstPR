@@ -2,12 +2,24 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
 import { api, type Stats } from '../api/client'
-import { ArrowRightIcon, ClockIcon } from '../components/icons'
+import {
+  ArrowRightIcon,
+  ChartIcon,
+  ClockIcon,
+  DatabaseIcon,
+  EyeOffIcon,
+  GaugeIcon,
+  LayersIcon,
+  RefreshIcon,
+  RepoIcon,
+  TargetIcon,
+} from '../components/icons'
 import { Notice } from '../components/ResultStates'
-import { PageLayout } from '../components/SiteHeader'
-import { btnPrimary, card, eyebrow } from '../components/ui'
+import { PageHero, PageLayout } from '../components/SiteHeader'
+import { btnPrimary, btnSecondary, card, iconTile, pageLead, pageTitle, sectionTitle, TILE, textLink, type Tone } from '../components/ui'
 import { compactNumber, formatDate, timeAgo } from '../lib/format'
-import { LEVEL_INFO, isLevel } from '../lib/levels'
+import { languageColour } from '../lib/languageColour'
+import { LEVEL_INFO, LEVEL_LOOK, isLevel } from '../lib/levels'
 
 const EVAL_URL = 'https://github.com/Shadab-4123/FirstPR/blob/main/ml/EVAL.md'
 
@@ -15,34 +27,33 @@ const EVAL_URL = 'https://github.com/Shadab-4123/FirstPR/blob/main/ml/EVAL.md'
 export const StatsPage = () => {
   const stats = useQuery({ queryKey: ['stats'], queryFn: api.stats, staleTime: 60_000 })
 
-  return (
-    <PageLayout>
-      <p className={eyebrow}>
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-easy-dot" />
-        Public numbers
-      </p>
-      <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-ink sm:text-4xl">FirstPR in numbers</h1>
-      <p className="mt-3 max-w-prose text-muted">
+  const hero = (
+    <PageHero>
+      <h1 className={pageTitle}>FirstPR in numbers</h1>
+      <p className={pageLead}>
         What's in the index, how fresh it is, and how well the size estimate holds up on issues it never saw.
       </p>
+    </PageHero>
+  )
+
+  return (
+    <PageLayout hero={hero}>
       {stats.isPending ? (
-        <div aria-hidden="true" className="mt-10 grid animate-pulse gap-4 md:grid-cols-4">
+        <div aria-hidden="true" className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-32 rounded-2xl bg-well" />
+            <div key={i} className="skeleton h-32 rounded-xl" />
           ))}
         </div>
       ) : stats.isError ? (
-        <div className="mt-10">
-          <Notice
-            alert
-            title="Stats couldn't be loaded."
-            action={
-              <button type="button" onClick={() => stats.refetch()} className={btnPrimary}>
-                Try again
-              </button>
-            }
-          />
-        </div>
+        <Notice
+          alert
+          title="Stats couldn't be loaded."
+          action={
+            <button type="button" onClick={() => stats.refetch()} className={btnPrimary}>
+              Try again
+            </button>
+          }
+        />
       ) : (
         <StatsBody stats={stats.data} />
       )}
@@ -54,24 +65,23 @@ const StatsBody = ({ stats }: { stats: Stats }) => {
   const hidden = (stats.hidden_by_reason ?? []).reduce((sum, r) => sum + r.count, 0)
   return (
     <>
-      <dl className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Tile term="Free to pick up now" value={stats.issues_available} note="Open, unassigned, no PR" accent />
-        <Tile term="Issues tracked" value={stats.issues_indexed} note="Everything in the index" />
-        <Tile term="Repositories" value={stats.repos_indexed} note="In the index" />
-        <Tile term="Hidden as taken or closed" value={hidden} note="Found by the daily re-check" />
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Tile tone="green" icon={<TargetIcon className="size-4" />} term="Free to pick up now" value={stats.issues_available} note="Open, unassigned, no PR" />
+        <Tile tone="sky" icon={<DatabaseIcon className="size-4" />} term="Issues tracked" value={stats.issues_indexed} note="Everything in the index" />
+        <Tile tone="violet" icon={<RepoIcon className="size-4" />} term="Repositories" value={stats.repos_indexed} note="In the index" />
+        <Tile tone="rose" icon={<EyeOffIcon className="size-4" />} term="Hidden as taken or closed" value={hidden} note="Found by the daily re-check" />
       </dl>
       <Freshness stats={stats} />
       {stats.model && <ModelSection model={stats.model} scored={stats.model_scored ?? 0} available={stats.issues_available} />}
       <IndexSection stats={stats} />
-      <section className="mt-8 flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-link-soft p-6 sm:p-8">
+      <section className={`${card} mt-5 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7`}>
         <div>
-          <p className={eyebrow}>Check our work</p>
-          <p className="mt-1 text-xl font-semibold text-ink">Read how the size estimate was tested</p>
-          <p className="mt-1 max-w-prose text-sm text-muted">
+          <p className="text-lg font-semibold text-ink">Read how the size estimate was tested</p>
+          <p className="mt-1 max-w-xl text-sm text-muted">
             The evaluation explains the data, the time-based split, both baselines and where the model goes wrong.
           </p>
         </div>
-        <a href={EVAL_URL} target="_blank" rel="noreferrer" className={btnPrimary}>
+        <a href={EVAL_URL} target="_blank" rel="noreferrer" className={btnSecondary}>
           Read the evaluation
           <ArrowRightIcon />
         </a>
@@ -80,20 +90,50 @@ const StatsBody = ({ stats }: { stats: Stats }) => {
   )
 }
 
-const Tile = ({ term, value, note, accent = false }: { term: string; value: number; note: string; accent?: boolean }) => (
-  <div className={`${card} p-5`}>
-    <dt className="text-xs font-semibold tracking-wider text-muted uppercase">{term}</dt>
-    <dd className={`mt-2 text-3xl font-bold tabular-nums sm:text-4xl ${accent ? 'text-easy' : 'text-ink'}`} title={value.toLocaleString()}>
+const Tile = ({
+  tone,
+  icon,
+  term,
+  value,
+  note,
+}: {
+  tone: Tone
+  icon: ReactNode
+  term: string
+  value: number
+  note: string
+}) => (
+  <div className={`${card} animate-enter p-4 sm:p-5`}>
+    <dt className="flex items-center gap-2 text-xs font-medium text-muted">
+      <span className={`${iconTile} size-7 ${TILE[tone]}`}>{icon}</span>
+      {term}
+    </dt>
+    <dd
+      className="mt-3 text-2xl font-semibold text-ink tabular-nums sm:text-3xl"
+      title={value.toLocaleString()}
+    >
       {value >= 10_000 ? compactNumber(value) : value.toLocaleString()}
     </dd>
     <dd className="mt-1 text-xs text-muted">{note}</dd>
   </div>
 )
 
-const Section = ({ id, title, label, children }: { id: string; title: string; label: string; children: ReactNode }) => (
-  <section aria-labelledby={id} className={`${card} mt-8 p-6 sm:p-8`}>
-    <p className={eyebrow}>{label}</p>
-    <h2 id={id} className="mt-1 text-2xl font-semibold text-ink">
+const Section = ({
+  id,
+  title,
+  icon,
+  tone,
+  children,
+}: {
+  id: string
+  title: string
+  icon: ReactNode
+  tone: Tone
+  children: ReactNode
+}) => (
+  <section aria-labelledby={id} className={`${card} mt-5 p-5 sm:p-7`}>
+    <h2 id={id} className={`${sectionTitle} flex items-center gap-2.5`}>
+      <span className={`${iconTile} size-8 ${TILE[tone]}`}>{icon}</span>
       {title}
     </h2>
     {children}
@@ -104,47 +144,56 @@ const Freshness = ({ stats }: { stats: Stats }) => {
   const runs = stats.recent_runs ?? []
   const finished = (run: NonNullable<Stats['last_sync']>) => timeAgo(run.finished_at ?? run.started_at)
   return (
-    <Section id="fresh" title="How fresh the data is" label="Sync log">
-      <p className="mt-3 flex max-w-prose gap-2 text-body">
-        <ClockIcon className="mt-1 size-4 text-link" />
-        <span>
-        {stats.last_sync ? <>New issues were last fetched {finished(stats.last_sync)}</> : 'No sync has finished yet'}
-        {stats.last_recheck && <>, and stored issues were re-checked {finished(stats.last_recheck)}</>}.{' '}
-        <span className="text-muted">
-          Both run every day at 02:30 UTC. The re-check hides issues someone has claimed, been assigned or opened a
-          pull request for.
-        </span>
-        </span>
+    <Section id="fresh" title="How fresh the data is" icon={<ClockIcon className="size-4" />} tone="amber">
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <JobCard
+          icon={<RefreshIcon className="size-4" />}
+          tone="green"
+          title="New issues fetched"
+          when={stats.last_sync ? finished(stats.last_sync) : 'No sync has finished yet'}
+        />
+        <JobCard
+          icon={<GaugeIcon className="size-4" />}
+          tone="sky"
+          title="Stored issues re-checked"
+          when={stats.last_recheck ? finished(stats.last_recheck) : 'No re-check has finished yet'}
+        />
+      </div>
+      <p className="mt-4 max-w-prose text-sm leading-relaxed text-muted">
+        Both run every day at 02:30 UTC. The re-check hides issues someone has claimed, been assigned or opened a pull
+        request for.
       </p>
       {runs.length > 0 && (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-rule">
+        <div className="mt-5 overflow-x-auto rounded-lg border border-rule">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Recent runs, newest first</caption>
-            <thead className="bg-well/70 text-xs tracking-wide text-muted uppercase">
+            <thead className="bg-well text-xs font-semibold text-muted">
               <tr>
-                <th scope="col" className="py-2.5 pr-4 pl-4 font-semibold">Started</th>
-                <th scope="col" className="py-2.5 pr-4 font-semibold">Job</th>
-                <th scope="col" className="py-2.5 pr-4 font-semibold">Result</th>
-                <th scope="col" className="py-2.5 pr-4 text-right font-semibold">Issues</th>
-                <th scope="col" className="hidden py-2.5 pr-4 text-right font-semibold sm:table-cell">Took</th>
+                <th scope="col" className="py-3 pr-4 pl-4 font-semibold">Started</th>
+                <th scope="col" className="py-3 pr-4 font-semibold">Job</th>
+                <th scope="col" className="py-3 pr-4 font-semibold">Result</th>
+                <th scope="col" className="py-3 pr-4 text-right font-semibold">Issues</th>
+                <th scope="col" className="hidden py-3 pr-4 text-right font-semibold sm:table-cell">Took</th>
               </tr>
             </thead>
             <tbody>
               {runs.map((run) => (
-                <tr key={run.started_at + run.kind} className="border-t border-rule">
-                  <td className="py-2.5 pr-4 pl-4 font-mono text-xs whitespace-nowrap" title={new Date(run.started_at).toLocaleString()}>
+                <tr key={run.started_at + run.kind} className="border-t border-rule transition-colors hover:bg-well/60">
+                  <td className="py-3 pr-4 pl-4 whitespace-nowrap text-muted" title={new Date(run.started_at).toLocaleString()}>
                     {timeAgo(run.started_at)}
                   </td>
-                  <td className="py-2.5 pr-4">{run.kind === 'recheck' ? 'Re-check' : 'Fetch new'}</td>
-                  <td className="py-2.5 pr-4">
+                  <td className="py-3 pr-4 font-medium text-ink">{run.kind === 'recheck' ? 'Re-check' : 'Fetch new'}</td>
+                  <td className="py-3 pr-4">
                     <RunStatus status={run.status} />
                   </td>
-                  <td className="py-2.5 pr-4 text-right tabular-nums">
+                  <td className="py-3 pr-4 text-right text-muted tabular-nums">
                     {run.kind === 'recheck'
                       ? `${run.issues_seen?.toLocaleString()} checked, ${run.issues_upserted.toLocaleString()} changed`
                       : `${run.issues_upserted.toLocaleString()} saved`}
                   </td>
-                  <td className="hidden py-2.5 pr-4 text-right tabular-nums sm:table-cell">{duration(run.started_at, run.finished_at)}</td>
+                  <td className="hidden py-3 pr-4 text-right text-muted tabular-nums sm:table-cell">
+                    {duration(run.started_at, run.finished_at)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -155,15 +204,25 @@ const Freshness = ({ stats }: { stats: Stats }) => {
   )
 }
 
-/** Status is said in words, with color only as a second cue. */
+const JobCard = ({ icon, tone, title, when }: { icon: ReactNode; tone: Tone; title: string; when: string }) => (
+  <div className="flex items-center gap-3 rounded-lg border border-rule p-3.5">
+    <span className={`${iconTile} size-9 ${TILE[tone]}`}>{icon}</span>
+    <div>
+      <p className="text-xs font-medium text-muted">{title}</p>
+      <p className="mt-0.5 font-semibold text-ink">{when}</p>
+    </div>
+  </div>
+)
+
+/** Status is said in words, with colour only as a second cue. */
 const RunStatus = ({ status }: { status: string }) => {
   const look: Record<string, [string, string]> = {
     succeeded: ['✓ Succeeded', 'bg-easy-soft text-easy'],
     failed: ['✕ Failed', 'bg-hard-soft text-hard'],
-    running: ['… Running', 'bg-well text-muted'],
+    running: ['… Running', 'bg-sky-soft text-sky'],
   }
-  const [label, color] = look[status] ?? [status, 'bg-well text-muted']
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${color}`}>{label}</span>
+  const [text, colour] = look[status] ?? [status, 'bg-well text-muted']
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${colour}`}>{text}</span>
 }
 
 const duration = (start: string, end: string | null | undefined): string => {
@@ -189,14 +248,14 @@ const ModelSection = ({
     { name: `Always guess "${model.majority_predicts}"`, scores: model.majority, ours: false },
   ]
   return (
-    <Section id="model" title="How good is the size estimate?" label="Tested on held-out issues">
-      <p className="mt-3 max-w-prose text-body">
-        Tested on {model.test_examples.toLocaleString()} real issues closed between{' '}
-        {formatDate(model.test_period[0])} and {formatDate(model.test_period[1])}, all newer than anything the model
-        learned from ({model.examples_used.toLocaleString()} issues in total). The answer for each was the size of
-        the pull request that fixed it.
+    <Section id="model" title="How good is the size estimate?" icon={<ChartIcon className="size-4" />} tone="violet">
+      <p className="mt-4 max-w-prose text-[15px] leading-relaxed text-body">
+        Tested on {model.test_examples.toLocaleString()} real issues closed between {formatDate(model.test_period[0])}{' '}
+        and {formatDate(model.test_period[1])}, all newer than anything the model learned from (
+        {model.examples_used.toLocaleString()} issues in total). The answer for each was the size of the pull request that
+        fixed it.
       </p>
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
+      <div className="mt-5 grid gap-3 md:grid-cols-3">
         <MetricBars
           title="Right size"
           note="Higher is better"
@@ -213,12 +272,12 @@ const ModelSection = ({
           rows={methods.map((m) => ({ label: m.name, value: m.scores.severe_error_rate, strong: m.ours }))}
         />
       </div>
-      <p className="mt-6 rounded-xl bg-well/70 p-4 text-sm leading-relaxed text-body">
+      <p className="mt-5 rounded-lg bg-well p-4 text-sm leading-relaxed text-body">
         When the model is confident (about {pct(model.share_confident)} of issues), it's right{' '}
         {pct(model.accuracy_when_confident)} of the time. It currently sizes {scored.toLocaleString()} of the{' '}
         {available.toLocaleString()} free issues; the rest use the simple formula until their full text is fetched.
         Trained {formatDate(model.trained_at)}.{' '}
-        <a href={EVAL_URL} target="_blank" rel="noreferrer" className="text-link underline">
+        <a href={EVAL_URL} target="_blank" rel="noreferrer" className={textLink}>
           Full evaluation
         </a>
         .
@@ -237,21 +296,21 @@ const MetricBars = ({
   note: string
   rows: { label: string; value: number; strong: boolean }[]
 }) => (
-  <figure className="rounded-xl border border-rule p-4">
+  <figure className="rounded-lg border border-rule p-4">
     <figcaption>
       <span className="font-semibold text-ink">{title}</span>
-      <span className="block text-xs text-muted">{note}</span>
+      <span className="mt-0.5 block text-xs text-muted">{note}</span>
     </figcaption>
-    <ul className="mt-3 space-y-3">
+    <ul className="mt-4 space-y-3.5">
       {rows.map((row) => (
         <li key={row.label} title={`${row.label}: ${pct(row.value)}`}>
           <div className="flex justify-between gap-3 text-sm">
-            <span className={row.strong ? 'font-semibold text-link' : 'text-muted'}>{row.label}</span>
-            <span className="font-semibold tabular-nums">{pct(row.value)}</span>
+            <span className={row.strong ? 'font-semibold text-brand' : 'text-muted'}>{row.label}</span>
+            <span className={`tabular-nums ${row.strong ? 'font-bold text-ink' : 'text-muted'}`}>{pct(row.value)}</span>
           </div>
-          <div className="mt-1 h-2 rounded-full bg-well">
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-well">
             <div
-              className={`h-2 rounded-full ${row.strong ? 'bg-accent' : 'bg-muted/40'}`}
+              className={`h-full origin-left animate-[grow_0.9s_var(--ease-out)_both] rounded-full ${row.strong ? 'bg-brand-dot' : 'bg-control/50'}`}
               style={{ width: `${Math.max(row.value * 100, 0.5)}%` }}
             />
           </div>
@@ -270,42 +329,59 @@ const HIDDEN_LABELS: Record<string, string> = {
 }
 
 const IndexSection = ({ stats }: { stats: Stats }) => (
-  <Section id="index" title="What's in the index" label="Breakdown">
-    <div className="mt-6 grid gap-4 md:grid-cols-3">
+  <Section id="index" title="What's in the index" icon={<LayersIcon className="size-4" />} tone="sky">
+    <div className="mt-5 grid gap-3 md:grid-cols-3">
       <CountBars
         title="Free issues by level"
         rows={(stats.by_level ?? []).map((f) => ({
           label: isLevel(f.value) ? LEVEL_INFO[f.value].title : f.value,
           count: f.count,
+          bar: isLevel(f.value) ? LEVEL_LOOK[f.value].bar : 'bg-brand-dot',
         }))}
       />
-      <CountBars title="Free issues by language" rows={(stats.by_language ?? []).map((f) => ({ label: f.value, count: f.count }))} />
+      <CountBars
+        title="Free issues by language"
+        rows={(stats.by_language ?? []).map((f) => ({ label: f.value, count: f.count, colour: languageColour(f.value) }))}
+      />
       <CountBars
         title="Why issues are hidden"
-        rows={(stats.hidden_by_reason ?? []).map((f) => ({ label: HIDDEN_LABELS[f.value] ?? f.value, count: f.count }))}
+        rows={(stats.hidden_by_reason ?? []).map((f) => ({
+          label: HIDDEN_LABELS[f.value] ?? f.value,
+          count: f.count,
+          bar: 'bg-hard-dot',
+        }))}
       />
     </div>
   </Section>
 )
 
 /** Counts as bars scaled to the largest row; the number is always printed. */
-const CountBars = ({ title, rows }: { title: string; rows: { label: string; count: number }[] }) => {
+const CountBars = ({
+  title,
+  rows,
+}: {
+  title: string
+  rows: { label: string; count: number; bar?: string; colour?: string }[]
+}) => {
   const max = Math.max(1, ...rows.map((r) => r.count))
   return (
-    <figure className="rounded-xl border border-rule p-4">
+    <figure className="rounded-lg border border-rule p-4">
       <figcaption className="font-semibold text-ink">{title}</figcaption>
       {rows.length === 0 ? (
         <p className="mt-3 text-sm text-muted">Nothing yet.</p>
       ) : (
-        <ul className="mt-3 space-y-2.5">
+        <ul className="mt-4 space-y-3">
           {rows.map((row) => (
             <li key={row.label} title={`${row.label}: ${row.count.toLocaleString()}`}>
               <div className="flex justify-between gap-3 text-sm">
-                <span>{row.label}</span>
-                <span className="tabular-nums text-muted">{row.count.toLocaleString()}</span>
+                <span className="text-body">{row.label}</span>
+                <span className="text-muted tabular-nums">{row.count.toLocaleString()}</span>
               </div>
-              <div className="mt-1 h-2 rounded-full bg-well">
-                <div className="h-2 rounded-full bg-accent" style={{ width: `${(row.count / max) * 100}%` }} />
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-well">
+                <div
+                  className={`h-full origin-left animate-[grow_0.9s_var(--ease-out)_both] rounded-full ${row.bar ?? ''}`}
+                  style={{ width: `${(row.count / max) * 100}%`, backgroundColor: row.colour }}
+                />
               </div>
             </li>
           ))}

@@ -95,7 +95,7 @@ export const ContributionGraph = ({ weeks }: { weeks: ContributionDay[][] }) => 
           {hover && (
             <p
               role="status"
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg bg-ink px-2.5 py-1.5 text-xs whitespace-nowrap text-paper shadow-lift"
+              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg bg-ink px-2.5 py-1.5 text-xs whitespace-nowrap text-paper shadow-pop"
               style={{ left: hover.x, top: hover.y - 6 }}
             >
               <strong className="font-semibold">{hover.day.count === 0 ? 'No contributions' : contributions(hover.day.count)}</strong>{' '}
@@ -109,7 +109,7 @@ export const ContributionGraph = ({ weeks }: { weeks: ContributionDay[][] }) => 
         <button
           type="button"
           onClick={() => setAsTable((t) => !t)}
-          className="font-semibold text-link hover:underline"
+          className="font-medium text-ink underline decoration-rule-strong underline-offset-2 hover:decoration-ink"
           aria-pressed={asTable}
         >
           {asTable ? 'Show as graph' : 'Show as table'}
@@ -129,19 +129,19 @@ export const ContributionGraph = ({ weeks }: { weeks: ContributionDay[][] }) => 
 }
 
 const MonthTable = ({ weeks }: { weeks: ContributionDay[][] }) => (
-  <div className="overflow-x-auto rounded-xl border border-rule">
+  <div className="mt-4 overflow-x-auto">
     <table className="w-full text-left text-sm">
       <caption className="sr-only">Contributions per month, oldest first</caption>
-      <thead className="bg-well/70 text-xs text-muted">
+      <thead className="border-b border-rule text-xs text-muted">
         <tr>
-          <th scope="col" className="px-4 py-2 font-semibold">Month</th>
-          <th scope="col" className="px-4 py-2 text-right font-semibold">Contributions</th>
-          <th scope="col" className="px-4 py-2 text-right font-semibold">Days with any</th>
+          <th scope="col" className="px-4 py-2 font-medium">Month</th>
+          <th scope="col" className="px-4 py-2 text-right font-medium">Contributions</th>
+          <th scope="col" className="px-4 py-2 text-right font-medium">Days with any</th>
         </tr>
       </thead>
       <tbody>
         {monthlyTotals(weeks).map((row) => (
-          <tr key={row.month} className="border-t border-rule">
+          <tr key={row.month} className="border-b border-rule last:border-b-0">
             <th scope="row" className="px-4 py-2 font-medium text-ink">{row.month}</th>
             <td className="px-4 py-2 text-right tabular-nums">{row.total.toLocaleString()}</td>
             <td className="px-4 py-2 text-right tabular-nums">{row.activeDays}</td>

@@ -3,9 +3,8 @@ import { Link, useLocation } from 'react-router'
 
 import { signInUrl } from '../api/client'
 import { useMe, useSaved, useSavedActions } from '../lib/saved'
-import { CheckCircleIcon } from './icons'
 import { StatusPicker } from './StatusPicker'
-import { btnSecondary, card } from './ui'
+import { btnSecondary, card, textLink } from './ui'
 
 /** On the issue page: save it to My issues, then mark how far you've got. */
 export const TrackIssue = ({ issueId }: { issueId: number }) => {
@@ -16,19 +15,18 @@ export const TrackIssue = ({ issueId }: { issueId: number }) => {
 
   const frame = (body: ReactNode) => (
     <section aria-labelledby="track" className={`${card} p-5`}>
-      <h2 id="track" className="flex items-center gap-2 font-semibold text-ink">
-        <CheckCircleIcon className="size-5 text-link" />
+      <h2 id="track" className="font-semibold text-ink">
         Track this issue
       </h2>
       {body}
     </section>
   )
 
-  if (me.isPending || (me.data && saved.isPending)) return <div className={`${card} h-24`} aria-hidden="true" />
+  if (me.isPending || (me.data && saved.isPending)) return <div className="skeleton h-28 rounded-xl" aria-hidden="true" />
   if (!me.data) {
     return frame(
-      <p className="mt-2 text-sm text-muted">
-        <a href={signInUrl(location.pathname)} className="font-semibold text-link underline">
+      <p className="mt-1.5 text-sm leading-relaxed text-muted">
+        <a href={signInUrl(location.pathname)} className={textLink}>
           Sign in
         </a>{' '}
         to save this issue and track your progress.
@@ -44,9 +42,9 @@ export const TrackIssue = ({ issueId }: { issueId: number }) => {
     <>
       {entry ? (
         <>
-          <p className="mt-1 mb-4 text-sm text-muted">
+          <p className="mt-1.5 mb-3 text-sm text-muted">
             Saved in{' '}
-            <Link to="/my-issues" className="font-semibold text-link underline">
+            <Link to="/my-issues" className={textLink}>
               My issues
             </Link>
             . Mark it as you go.
@@ -61,14 +59,16 @@ export const TrackIssue = ({ issueId }: { issueId: number }) => {
             type="button"
             onClick={() => remove.mutate(issueId)}
             disabled={busy}
-            className="mt-3 text-xs font-semibold text-hard hover:underline disabled:opacity-50"
+            className="mt-3 text-xs text-muted transition-colors hover:text-hard disabled:opacity-50"
           >
             Remove
           </button>
         </>
       ) : (
         <>
-          <p className="mt-1 mb-4 text-sm text-muted">Keep it in My issues and mark your progress: working on it, PR opened, merged.</p>
+          <p className="mt-1.5 mb-4 text-sm leading-relaxed text-muted">
+            Keep it in My issues and mark your progress: working on it, PR opened, merged.
+          </p>
           <button
             type="button"
             onClick={() => setStatus.mutate({ issueId, status: 'saved' })}

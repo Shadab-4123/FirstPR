@@ -28,8 +28,8 @@ it('narrows a level by language and size, keeping both in the URL and the reques
   expect(await screen.findByRole('button', { name: /Documentation\s*4/ })).toBeInTheDocument()
 
   await screen.findByRole('option', { name: 'Python' })
-  await user.selectOptions(screen.getByLabelText('Language (short form)'), 'Python')
-  await user.selectOptions(screen.getByLabelText('Size (short form)'), 'easy')
+  await user.selectOptions(screen.getByLabelText('Language'), 'Python')
+  await user.selectOptions(screen.getByLabelText('Size'), 'easy')
 
   await waitFor(() => expect(location()).toBe('/explore/new?language=Python&difficulty=easy'))
   const last = searches.at(-1)!

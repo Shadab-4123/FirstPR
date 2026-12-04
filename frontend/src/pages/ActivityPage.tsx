@@ -3,10 +3,11 @@ import { Link } from 'react-router'
 
 import { ApiError, api, signInUrl, type ContributionCalendar } from '../api/client'
 import { ContributionGraph } from '../components/ContributionGraph'
-import { ExternalIcon } from '../components/icons'
+import { CalendarIcon, ExternalIcon, FlameIcon, TrophyIcon, ZapIcon } from '../components/icons'
 import { Notice } from '../components/ResultStates'
 import { PageLayout } from '../components/SiteHeader'
-import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
+import { btnPrimary, btnSecondary, card, iconTile, pageTitle, TILE, textLink, type Tone } from '../components/ui'
+import type { ReactNode } from 'react'
 import { activityStats, formatDay } from '../lib/contributions'
 import { useMe } from '../lib/saved'
 
@@ -23,11 +24,7 @@ export const ActivityPage = () => {
 
   return (
     <PageLayout>
-      <p className={eyebrow}>
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-easy-dot" />
-        From your GitHub profile
-      </p>
-      <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-ink sm:text-4xl">Your activity</h1>
+      <h1 className={`${pageTitle} animate-enter`}>Your activity</h1>
 
       <div className="mt-6">
         {me.isPending ? (
@@ -75,13 +72,13 @@ const Activity = ({ calendar, login, avatar }: { calendar: ContributionCalendar;
   const stats = activityStats(calendar.weeks)
   return (
     <>
-      <section className={`${card} p-6 sm:p-8`} aria-labelledby="graph-title">
+      <section className={`${card} animate-enter p-5 sm:p-6`} aria-labelledby="graph-title">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {avatar && <img src={avatar} alt="" className="size-12 rounded-full border border-rule" />}
             <div>
-              <p className="font-mono text-sm text-link">{login}</p>
-              <h2 id="graph-title" className="text-xl font-semibold text-ink">
+              <p className="text-sm text-muted">@{login}</p>
+              <h2 id="graph-title" className="text-lg font-semibold text-ink sm:text-xl">
                 {calendar.total.toLocaleString()} contribution{calendar.total === 1 ? '' : 's'} in the last year
               </h2>
             </div>
@@ -97,21 +94,23 @@ const Activity = ({ calendar, login, avatar }: { calendar: ContributionCalendar;
         </div>
       </section>
 
-      <dl className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Stat term="Days you contributed" value={stats.activeDays.toLocaleString()} note="in the last year" />
-        <Stat term="Longest streak" value={days(stats.longestStreak)} note="days in a row" />
-        <Stat term="Current streak" value={days(stats.currentStreak)} note={stats.currentStreak ? 'and counting' : 'start one today'} />
+      <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat tone="green" icon={<CalendarIcon className="size-4" />} term="Days you contributed" value={stats.activeDays.toLocaleString()} note="in the last year" />
+        <Stat tone="amber" icon={<TrophyIcon className="size-4" />} term="Longest streak" value={days(stats.longestStreak)} note="days in a row" />
+        <Stat tone="rose" icon={<FlameIcon className="size-4" />} term="Current streak" value={days(stats.currentStreak)} note={stats.currentStreak ? 'and counting' : 'start one today'} />
         <Stat
+          tone="violet"
+          icon={<ZapIcon className="size-4" />}
           term="Busiest day"
           value={stats.busiest ? stats.busiest.count.toLocaleString() : '–'}
           note={stats.busiest ? formatDay(stats.busiest.date) : 'no contributions yet'}
         />
       </dl>
 
-      <p className="mt-6 rounded-2xl bg-link-soft p-5 text-sm leading-relaxed text-body">
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted">
         Commits, pull requests, issues and reviews all count, exactly as on GitHub. Private work shows only if you turned
         on "Include private contributions" in your GitHub profile settings. Your merged first PR will land here too:{' '}
-        <Link to="/my-issues" className="font-semibold text-link underline">
+        <Link to="/my-issues" className={textLink}>
           track it in My issues
         </Link>
         .
@@ -122,12 +121,15 @@ const Activity = ({ calendar, login, avatar }: { calendar: ContributionCalendar;
 
 const days = (n: number) => n.toLocaleString()
 
-const Stat = ({ term, value, note }: { term: string; value: string; note: string }) => (
-  <div className={`${card} p-5`}>
-    <dt className="text-xs font-semibold text-muted">{term}</dt>
-    <dd className="mt-1 text-3xl font-bold text-ink tabular-nums">{value}</dd>
+const Stat = ({ tone, icon, term, value, note }: { tone: Tone; icon: ReactNode; term: string; value: string; note: string }) => (
+  <div className={`${card} animate-enter p-4 sm:p-5`}>
+    <dt className="flex items-center gap-2 text-xs font-medium text-muted">
+      <span className={`${iconTile} size-7 ${TILE[tone]}`}>{icon}</span>
+      {term}
+    </dt>
+    <dd className="mt-3 text-2xl font-semibold text-ink tabular-nums sm:text-3xl">{value}</dd>
     <dd className="mt-0.5 text-xs text-muted">{note}</dd>
   </div>
 )
 
-const GraphSkeleton = () => <div aria-hidden="true" className={`${card} h-64 animate-pulse`} />
+const GraphSkeleton = () => <div aria-hidden="true" className="skeleton h-64 rounded-xl" />

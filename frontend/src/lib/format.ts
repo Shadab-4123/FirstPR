@@ -1,3 +1,7 @@
+/** Scroll to the top: smoothly, unless the visitor asked for less motion. */
+export const scrollToTop = () =>
+  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
 
 const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
