@@ -4,10 +4,10 @@ import { Link, useSearchParams } from 'react-router'
 import { api, signInUrl, type Level, type RecommendedPage, type SkillProfile } from '../api/client'
 import { IssueRow } from '../components/IssueRow'
 import { Pagination } from '../components/Pagination'
-import { CheckCircleIcon, RefreshIcon } from '../components/icons'
+import { CheckIcon, RefreshIcon } from '../components/icons'
 import { ErrorState, Notice, ResultsSkeleton } from '../components/ResultStates'
 import { PageLayout } from '../components/SiteHeader'
-import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
+import { btnPrimary, btnSecondary, label, pageLead, pageTitle, panel, textLink } from '../components/ui'
 import { timeAgo } from '../lib/format'
 import { LEVEL_INFO, LEVELS, isLevel } from '../lib/levels'
 import { useMe } from '../lib/saved'
@@ -17,12 +17,9 @@ export const ForYouPage = () => {
   const me = useMe()
   return (
     <PageLayout>
-      <p className={eyebrow}>
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-easy-dot" />
-        Based on your public GitHub
-      </p>
-      <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-ink sm:text-4xl">Picked for you</h1>
-      <div className="mt-6">{me.isPending ? <ResultsSkeleton /> : me.data ? <Recommendations /> : <SignedOut />}</div>
+      <h1 className={pageTitle}>Picked for you</h1>
+      <p className={pageLead}>Open, unclaimed issues ranked by the languages and experience your public GitHub shows.</p>
+      <div className="mt-10">{me.isPending ? <ResultsSkeleton /> : me.data ? <Recommendations /> : <SignedOut />}</div>
     </PageLayout>
   )
 }
@@ -84,18 +81,18 @@ const ProfileNote = ({ profile }: { profile: SkillProfile | null }) => {
   return (
     <section
       aria-label="What we know about you"
-      className={`${card} grid gap-6 border-t-4 border-t-link p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-start`}
+      className={`${panel} grid gap-6 p-5 sm:p-6 md:grid-cols-[1fr_auto] md:items-start`}
     >
       <div className="max-w-prose">
       {profile ? (
-        <p className="text-body">
+        <p className="text-[15px] leading-relaxed text-body">
           {profile.languages.length > 0 ? (
             <>
               From your {profile.repos_counted} public repos, you write{' '}
               {profile.languages.map((lang, i) => (
                 <span key={lang.name}>
                   {i > 0 && (i === profile.languages.length - 1 ? ' and ' : ', ')}
-                  <strong className="text-ink">{lang.name}</strong> ({Math.round(lang.share * 100)}%)
+                  <strong className="font-medium text-ink">{lang.name}</strong> ({Math.round(lang.share * 100)}%)
                 </span>
               ))}
               .{' '}
@@ -106,11 +103,11 @@ const ProfileNote = ({ profile }: { profile: SkillProfile | null }) => {
           {profile.merged_prs === 0
             ? "We found no merged pull requests in other people's projects yet"
             : `You've had ${profile.merged_prs} pull request${profile.merged_prs === 1 ? '' : 's'} merged in other people's projects`}
-          , so we start you at <strong className="text-ink">{LEVEL_INFO[profile.level].title.toLowerCase()}</strong>.{' '}
+          , so we start you at <strong className="font-medium text-ink">{LEVEL_INFO[profile.level].title.toLowerCase()}</strong>.{' '}
           <span className="text-sm text-muted">Read {timeAgo(profile.updated_at)}.</span>
         </p>
       ) : (
-        <p className="text-body">
+        <p className="text-[15px] leading-relaxed text-body">
           We haven't read your GitHub yet. FirstPR looks at your public repos to see which languages you write, and
           counts pull requests merged in other projects to guess your level. Nothing private is read.
         </p>
@@ -138,15 +135,15 @@ const LevelSwitch = ({
   inferred?: Level
   onChange: (level: Level) => void
 }) => (
-  <fieldset className="mt-8 flex flex-wrap items-center gap-3">
-    <legend className="float-left mr-1 text-xs font-semibold tracking-wider text-muted uppercase">Show issues for</legend>
-    <div className="flex flex-wrap gap-1 rounded-xl bg-well p-1">
+  <fieldset className="mt-10 flex flex-wrap items-center gap-3">
+    <legend className={`${label} float-left mr-1`}>Show issues for</legend>
+    <div className="flex flex-wrap gap-0.5 rounded-lg bg-well p-0.5">
       {LEVELS.map((lv) => (
         <label
           key={lv}
-          className="cursor-pointer rounded-lg px-3.5 py-1.5 text-sm text-body transition hover:text-link
-            has-checked:bg-surface has-checked:font-semibold has-checked:text-link has-checked:shadow-card
-            has-focus-visible:outline-2 has-focus-visible:outline-link"
+          className="cursor-pointer rounded-md px-3 py-1.5 text-sm text-muted transition-all duration-200 hover:text-ink
+            has-checked:bg-surface has-checked:font-medium has-checked:text-ink has-checked:shadow-[0_1px_2px_rgb(0_0_0/0.08)]
+            has-focus-visible:outline-2 has-focus-visible:outline-ink"
         >
           <input
             type="radio"
@@ -160,7 +157,7 @@ const LevelSwitch = ({
           {lv === inferred && (
             <>
               <span className="sr-only"> · </span>
-              <span className="ml-1.5 rounded-full bg-easy-soft px-1.5 text-xs font-semibold text-easy">you</span>
+              <span className="ml-1.5 text-xs text-open">you</span>
             </>
           )}
         </label>
@@ -171,20 +168,21 @@ const LevelSwitch = ({
 
 const Results = ({ data, onPage }: { data: RecommendedPage; onPage: (page: number) => void }) =>
   data.items.length === 0 ? (
-    <div className="mt-6">
+    <div className="mt-8">
       <Notice title="No open, unclaimed issues right now.">New issues arrive with every daily sync. Check back tomorrow.</Notice>
     </div>
   ) : (
     <>
-      <ul className="mt-6 space-y-4">
-        {data.items.map((issue) => (
+      <ul className="mt-6 border-t border-rule">
+        {data.items.map((issue, i) => (
           <IssueRow
             key={issue.id}
             issue={issue}
+            index={i}
             note={
               issue.match_reasons.length > 0 && (
-                <p className="flex items-start gap-2 rounded-lg bg-easy-soft px-3 py-2 text-xs font-medium text-easy">
-                  <CheckCircleIcon className="mt-px size-3.5" />
+                <p className="mt-3 flex items-start gap-1.5 text-[13px] text-open">
+                  <CheckIcon className="mt-0.5 size-3.5" />
                   <span className="sr-only">Why it's here: </span>
                   <span>{issue.match_reasons.join(' · ')}</span>
                 </p>
@@ -194,10 +192,10 @@ const Results = ({ data, onPage }: { data: RecommendedPage; onPage: (page: numbe
         ))}
       </ul>
       <Pagination page={data.page} pageSize={data.page_size} total={data.total} onPage={onPage} />
-      <p className="mt-8 rounded-2xl bg-link-soft p-5 text-sm leading-relaxed text-body">
+      <p className="mt-10 max-w-prose text-sm leading-relaxed text-muted">
         How the order is decided: your language counts most, then whether the issue fits your level, then the
         repo's health and how recently the issue was active. Taken issues are left out.{' '}
-        <Link to="/explore" className="font-semibold text-link underline">
+        <Link to="/explore" className={textLink}>
           Browse by level instead
         </Link>
         .
@@ -219,18 +217,23 @@ const SignedOut = () => (
   </Notice>
 )
 
-const BAR_COLORS = ['bg-easy-fill', 'bg-accent', 'bg-link-line', 'bg-medium-dot', 'bg-muted']
+/** One ink, fading: the order is the ranking, so no rainbow is needed. */
+const BAR_COLORS = ['bg-ink', 'bg-ink/60', 'bg-ink/35', 'bg-ink/20', 'bg-ink/10']
 
 /** The language shares as one stacked bar, with a legend that repeats the numbers. */
 const LanguageBar = ({ languages }: { languages: SkillProfile['languages'] }) => (
   <div className="mt-5">
-    <p className="text-xs font-semibold tracking-wider text-muted uppercase">Your languages</p>
-    <div className="mt-2 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+    <p className={label}>Your languages</p>
+    <div className="mt-2 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
       {languages.map((lang, i) => (
-        <div key={lang.name} className={BAR_COLORS[i % BAR_COLORS.length]} style={{ width: `${lang.share * 100}%` }} />
+        <div
+          key={lang.name}
+          className={`origin-left animate-[grow_0.9s_var(--ease-out)_both] ${BAR_COLORS[i % BAR_COLORS.length]}`}
+          style={{ width: `${lang.share * 100}%` }}
+        />
       ))}
     </div>
-    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-body">
+    <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted tabular-nums">
       {languages.map((lang, i) => (
         <li key={lang.name} className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className={`size-2 rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`} />

@@ -5,11 +5,12 @@ import { api, type Difficulty, type Kind, type Level } from '../api/client'
 import { type BarFilters, FilterBar } from '../components/FilterBar'
 import { IssueRow } from '../components/IssueRow'
 import { Pagination } from '../components/Pagination'
-import { ArrowRightIcon, BookIcon, CheckCircleIcon } from '../components/icons'
+import { ArrowLeftIcon, ArrowRightIcon } from '../components/icons'
 import { ErrorState, Notice, ResultsSkeleton } from '../components/ResultStates'
 import { PageLayout } from '../components/SiteHeader'
-import { btnPrimary, card } from '../components/ui'
-import { KIND_LABELS, LEVEL_INFO, LEVEL_LOOK, LEVELS, isLevel, kindLabel } from '../lib/levels'
+import { btnPrimary, pageLead, pageTitle } from '../components/ui'
+import { scrollToTop } from '../lib/format'
+import { KIND_LABELS, LEVEL_INFO, LEVELS, isLevel, kindLabel } from '../lib/levels'
 
 const PAGE_SIZE = 20
 
@@ -69,73 +70,78 @@ const LevelIssues = ({ level }: { level: Level }) => {
   const total = issues.data?.total ?? 0
 
   const step = LEVELS.indexOf(level) + 1
-  const look = LEVEL_LOOK[level]
 
   return (
     <PageLayout>
-      <Link to="/explore" className="inline-flex items-center gap-1.5 text-sm font-semibold text-link hover:underline">
-        ← All levels
+      <Link
+        to="/explore"
+        className="-ml-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted transition-colors hover:bg-well hover:text-ink"
+      >
+        <ArrowLeftIcon /> All levels
       </Link>
 
-      <header className={`${card} mt-4 flex flex-wrap items-start justify-between gap-4 border-t-4 p-6 sm:p-8 ${look.rule}`}>
-        <div className="max-w-2xl">
-          <span className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wide uppercase ${look.badge}`}>
-            Level 0{step}
-          </span>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">{info.title}</h1>
-          <p className="mt-2 text-lg text-body">{info.who}</p>
-          <p className="mt-1 text-sm text-muted">{info.what}</p>
-        </div>
+      <header className="mt-6 max-w-2xl">
+        <p className="text-sm text-muted">Level {step}</p>
+        <h1 className={`${pageTitle} mt-3`}>{info.title}</h1>
+        <p className="mt-3 text-base leading-relaxed text-body">{info.who}</p>
+        <p className={`${pageLead} mt-1 text-sm`}>{info.what}</p>
         {summary && (
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface px-3 py-1 text-sm font-semibold text-ink">
-            <CheckCircleIcon className="size-4 text-easy" />
-            {summary.total.toLocaleString()} open, unclaimed issues
+          <p className="mt-5 inline-flex items-center gap-2 text-sm text-muted">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-open-dot" />
+            <span>
+              <span className="font-medium text-ink tabular-nums">{summary.total.toLocaleString()}</span> open,
+              unclaimed issues
+            </span>
           </p>
         )}
       </header>
 
       {level === 'new' && <GuideCallout />}
 
-      <section aria-label="Filter these issues" className="mt-8 lg:max-w-3xl">
-        <div className="mb-2 flex items-baseline justify-between gap-3">
-          <p className="text-sm font-semibold text-ink">Narrow it down</p>
+      <div className="mt-10 space-y-4">
+        <nav aria-label="Kind of work" className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+          <ul className="flex gap-1.5 whitespace-nowrap sm:flex-wrap">
+            {/* Counts are for the whole level, so they'd mislead once other filters are set. */}
+            <KindChip
+              label="Everything"
+              count={filtered ? undefined : summary?.total}
+              active={!kind}
+              onClick={() => choose({ kind: undefined })}
+            />
+            {summary?.kinds.map((k) => (
+              <KindChip
+                key={k.value}
+                label={kindLabel(k.value)}
+                count={filtered ? undefined : k.count}
+                active={kind === k.value}
+                onClick={() => choose({ kind: k.value as Kind })}
+              />
+            ))}
+          </ul>
+        </nav>
+        <section aria-label="Filter these issues" className="flex flex-wrap items-center gap-2">
+          <FilterBar filters={filters} meta={meta.data} onChange={(changes) => choose(changes)} />
           {filtered && (
-            <button type="button" onClick={clearFilters} className="text-xs font-semibold text-link hover:underline">
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="h-8 animate-fade rounded-full px-2.5 text-sm text-muted transition-colors hover:text-ink"
+            >
               Clear filters
             </button>
           )}
-        </div>
-        <FilterBar filters={filters} meta={meta.data} onChange={(changes) => choose(changes)} />
-      </section>
+        </section>
+      </div>
 
-      <nav aria-label="Kind of work" className="mt-6">
-        <p className="mb-2 text-sm font-semibold text-ink">Kind of work</p>
-        <ul className="flex flex-wrap gap-2">
-          {/* Counts are for the whole level, so they'd mislead once other filters are set. */}
-          <KindChip
-            label="Everything"
-            count={filtered ? undefined : summary?.total}
-            active={!kind}
-            onClick={() => choose({ kind: undefined })}
-          />
-          {summary?.kinds.map((k) => (
-            <KindChip
-              key={k.value}
-              label={kindLabel(k.value)}
-              count={filtered ? undefined : k.count}
-              active={kind === k.value}
-              onClick={() => choose({ kind: k.value as Kind })}
-            />
-          ))}
-        </ul>
-      </nav>
-
-      <div className="mt-6">
+      <div className="mt-6 border-t border-rule">
         {issues.isPending ? (
           <ResultsSkeleton />
         ) : issues.isError ? (
-          <ErrorState message={issues.error.message} onRetry={() => issues.refetch()} />
+          <div className="mt-6">
+            <ErrorState message={issues.error.message} onRetry={() => issues.refetch()} />
+          </div>
         ) : total === 0 ? (
+          <div className="mt-6">
           <Notice
             title={filtered ? 'No issues match these filters.' : 'Nothing here yet.'}
             action={
@@ -152,11 +158,12 @@ const LevelIssues = ({ level }: { level: Level }) => {
               ? 'Experienced-level issues come from "help wanted" labels and bugs in big projects, which the daily sync is starting to collect. Check back tomorrow.'
               : 'Try another kind of work, or another level.'}
           </Notice>
+          </div>
         ) : (
           <>
-            <ul className={`space-y-4 transition-opacity ${issues.isPlaceholderData ? 'opacity-60' : ''}`}>
-              {issues.data.items.map((issue) => (
-                <IssueRow key={issue.id} issue={issue} />
+            <ul className={`transition-opacity duration-200 ${issues.isPlaceholderData ? 'opacity-50' : ''}`}>
+              {issues.data.items.map((issue, i) => (
+                <IssueRow key={issue.id} issue={issue} index={i} />
               ))}
             </ul>
             <Pagination
@@ -165,7 +172,7 @@ const LevelIssues = ({ level }: { level: Level }) => {
               total={total}
               onPage={(p) => {
                 choose({ page: p })
-                window.scrollTo({ top: 0 })
+                scrollToTop()
               }}
             />
           </>
@@ -183,36 +190,25 @@ const KindChip = ({ label, count, active, onClick }: KindChipProps) => (
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-        active ? 'border-link bg-accent text-white' : 'border-rule bg-surface text-body hover:border-link-line hover:text-link'
+      className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm transition-colors ${
+        active ? 'bg-well font-medium text-ink' : 'text-muted hover:bg-well/60 hover:text-ink'
       }`}
     >
       {label}
-      {count !== undefined && (
-        <span
-          className={`rounded-full px-1.5 font-mono text-[0.7rem] ${active ? 'bg-white/20 text-white' : 'bg-well text-muted'}`}
-        >
-          {count}
-        </span>
-      )}
+      {count !== undefined && <span className="text-xs text-muted tabular-nums">{count}</span>}
     </button>
   </li>
 )
 
 const GuideCallout = () => (
-  <aside className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-link-line/40 bg-gradient-to-r from-link-soft to-easy-soft p-5">
-    <div className="flex items-center gap-4">
-      <span className="flex size-11 items-center justify-center rounded-xl bg-surface text-link shadow-card">
-        <BookIcon className="size-5" />
-      </span>
-      <div>
-        <p className="font-semibold text-ink">First time? Start with the guide.</p>
-        <p className="text-sm text-muted">Six steps from picking an issue to opening your pull request.</p>
-      </div>
-    </div>
-    <Link to="/guide" className={btnPrimary}>
-      Read the guide
-      <ArrowRightIcon />
-    </Link>
-  </aside>
+  <Link
+    to="/guide"
+    className="group mt-8 flex max-w-2xl items-center justify-between gap-4 rounded-xl border border-rule px-5 py-4 transition-colors hover:border-rule-strong hover:bg-well/50"
+  >
+    <span>
+      <span className="block text-sm font-medium text-ink">First time? Start with the guide.</span>
+      <span className="block text-sm text-muted">Six steps from picking an issue to opening your pull request.</span>
+    </span>
+    <ArrowRightIcon className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+  </Link>
 )

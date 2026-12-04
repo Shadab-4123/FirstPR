@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
-import { ArrowRightIcon, CheckIcon, ClockIcon, CopyIcon } from '../components/icons'
+import { ArrowRightIcon, CheckIcon, CopyIcon } from '../components/icons'
 import { PageLayout } from '../components/SiteHeader'
-import { card, eyebrow } from '../components/ui'
+import { btnPrimary, pageLead, pageTitle, sectionTitle, textLink } from '../components/ui'
 
 const STEPS = [
   { n: 1, title: "Pick an issue that's still free", stage: 'Preparation' },
@@ -17,61 +17,50 @@ const STEPS = [
 /** "Your first PR in 6 steps": for someone who has never contributed to open source. */
 export const GuidePage = () => (
   <PageLayout>
-    <header className="mx-auto max-w-3xl text-center">
-      <p className={`${eyebrow} justify-center`}>A field guide for first-timers</p>
-      <h1 className="mt-3 text-3xl leading-tight font-bold tracking-tight text-ink sm:text-5xl">
-        Your first pull request, in 6 steps
-      </h1>
-      <ul className="mt-5 flex flex-wrap justify-center gap-2 text-xs font-medium">
-        <li className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 shadow-card">
-          <ClockIcon className="size-3.5 text-link" /> About 5 minutes to read
-        </li>
-        <li className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 shadow-card">
-          <CheckIcon className="size-3.5 text-easy" /> No Git experience assumed
-        </li>
-      </ul>
+    <header className="max-w-2xl">
+      <h1 className={pageTitle}>Your first pull request, in 6 steps</h1>
+      <p className={pageLead}>About 5 minutes to read. No Git experience assumed.</p>
     </header>
 
-    <div className="mt-10 grid items-start gap-8 lg:grid-cols-[14rem_1fr]">
-      <nav aria-label="Steps" className={`${card} hidden p-4 lg:sticky lg:top-6 lg:block`}>
-        <p className="px-2 text-xs font-semibold tracking-wider text-muted uppercase">The six steps</p>
-        <ol className="mt-2 space-y-0.5 text-sm">
+    <div className="mt-12 grid items-start gap-12 lg:grid-cols-[13rem_1fr]">
+      <nav aria-label="Steps" className="hidden lg:sticky lg:top-24 lg:block">
+        <p className="text-xs font-medium text-muted">On this page</p>
+        <ol className="mt-3 space-y-0.5 border-l border-rule text-sm">
           {STEPS.map((step) => (
             <li key={step.n}>
-              <a href={`#step-${step.n}`} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-body hover:bg-well hover:text-link">
-                <span className="flex size-5 items-center justify-center rounded-full bg-link-soft font-mono text-[0.7rem] text-link">
-                  {step.n}
-                </span>
+              <a
+                href={`#step-${step.n}`}
+                className="-ml-px block border-l border-transparent py-1.5 pl-4 text-muted transition-colors hover:border-ink hover:text-ink"
+              >
                 {step.title}
               </a>
             </li>
           ))}
           <li>
-            <a href="#stuck" className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-body hover:bg-well hover:text-link">
-              <span className="flex size-5 items-center justify-center rounded-full bg-medium-soft text-[0.7rem] text-medium">?</span>
+            <a
+              href="#stuck"
+              className="-ml-px block border-l border-transparent py-1.5 pl-4 text-muted transition-colors hover:border-ink hover:text-ink"
+            >
               If you get stuck
             </a>
           </li>
         </ol>
       </nav>
 
-      <article className="min-w-0">
-        <div className={`${card} p-6 sm:p-8`}>
-        <p className="text-muted">
-          A pull request (PR) is how you propose a change to someone else's project: you copy their code,
-          change it, and ask them to take your change. Nobody expects you to know their codebase. They
-          expect you to communicate.
+      <article className="min-w-0 max-w-[68ch]">
+        <p className="text-[15px] leading-[1.7] text-body">
+          A pull request (PR) is how you propose a change to someone else's project: you copy their code, change it,
+          and ask them to take your change. Nobody expects you to know their codebase. They expect you to communicate.
         </p>
-        <p className="mt-3 text-sm text-muted">
-          You'll need a free GitHub account and Git installed. If <Code>git --version</Code> prints a version
-          number in your terminal, you're ready.
+        <p className="mt-3 text-[15px] leading-[1.7] text-muted">
+          You'll need a free GitHub account and Git installed. If <Code>git --version</Code> prints a version number in
+          your terminal, you're ready.
         </p>
-        </div>
 
-        <ol className="mt-6 space-y-6">
+        <ol className="mt-12 space-y-14">
           <Step n={1} title="Pick an issue that's still free">
             <p>
-              Browse <Link to="/explore/new" className="text-link underline">issues for newcomers</Link>.
+              Browse <Link to="/explore/new" className={textLink}>issues for newcomers</Link>.
               FirstPR hides issues that are closed, assigned, or claimed in the comments, but things move fast:
               open the issue on GitHub and read every comment before you decide.
             </p>
@@ -139,31 +128,29 @@ git push -u origin fix-typo-in-readme`}
           </Step>
         </ol>
 
-        <section id="stuck" aria-labelledby="stuck-title" className="mt-6 scroll-mt-6 rounded-2xl bg-medium-soft/60 p-6 sm:p-8">
-          <h2 id="stuck-title" className="text-xl font-semibold text-ink">
+        <section id="stuck" aria-labelledby="stuck-title" className="mt-16 scroll-mt-24 border-t border-rule pt-10">
+          <h2 id="stuck-title" className={sectionTitle}>
             If you get stuck (everyone does)
           </h2>
-          <p className="mt-1 text-sm text-muted">Maintainers want you to succeed. Here's how to handle the three most common roadblocks.</p>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+          <p className="mt-1.5 text-sm text-muted">
+            Maintainers want you to succeed. Here's how to handle the three most common roadblocks.
+          </p>
+          <ul className="mt-6 grid gap-6 sm:grid-cols-3">
             {STUCK.map(([title, text]) => (
-              <li key={title} className="rounded-xl bg-surface p-4 shadow-card">
-                <p className="font-semibold text-ink">{title}</p>
+              <li key={title}>
+                <p className="text-sm font-medium text-ink">{title}</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="mt-6 flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-accent p-6 text-white sm:p-8">
+        <section className="mt-16 flex flex-col gap-5 rounded-2xl border border-rule p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
-            <p className="font-mono text-xs tracking-wide text-white/70 uppercase">Ready for step 1?</p>
-            <p className="mt-1 text-2xl font-bold">Put it into practice</p>
-            <p className="mt-1 text-sm text-white/80">Issues for newcomers are open, unclaimed and labelled by their maintainers.</p>
+            <p className="text-lg font-semibold tracking-tight text-ink">Put it into practice</p>
+            <p className="mt-1 text-sm text-muted">Issues for newcomers are open, unclaimed and labelled by their maintainers.</p>
           </div>
-          <Link
-            to="/explore/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-surface px-5 py-2.5 text-sm font-semibold text-link transition hover:bg-link-soft"
-          >
+          <Link to="/explore/new" className={btnPrimary}>
             Find your first issue
             <ArrowRightIcon />
           </Link>
@@ -180,31 +167,23 @@ const STUCK = [
 ] as const
 
 const Step = ({ n, title, children }: { n: number; title: string; children: ReactNode }) => (
-  <li id={`step-${n}`} className={`${card} scroll-mt-6 p-6 sm:p-8`}>
-    <div className="flex items-start gap-4">
-      <span
-        aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-lg font-bold text-white"
-      >
-        {n}
-      </span>
-      <div className="min-w-0">
-        <p className="font-mono text-xs tracking-wide text-muted uppercase">{STEPS[n - 1].stage}</p>
-        <h2 className="text-xl font-semibold text-ink">
-          <span className="sr-only">Step {n}: </span>
-          {title}
-        </h2>
-      </div>
-    </div>
-    <div className="mt-4 space-y-3 leading-relaxed text-body">{children}</div>
+  <li id={`step-${n}`} className="scroll-mt-24">
+    <p className="font-mono text-xs text-muted">
+      {String(n).padStart(2, '0')} · {STEPS[n - 1].stage}
+    </p>
+    <h2 className="mt-2 text-xl font-semibold tracking-tight text-ink">
+      <span className="sr-only">Step {n}: </span>
+      {title}
+    </h2>
+    <div className="mt-4 space-y-4 text-[15px] leading-[1.7] text-body">{children}</div>
   </li>
 )
 
 const Code = ({ children }: { children: ReactNode }) => (
-  <code className="rounded bg-link-soft px-1.5 py-0.5 font-mono text-[0.82em] text-link">{children}</code>
+  <code className="rounded bg-well px-1.5 py-0.5 font-mono text-[0.85em] text-ink">{children}</code>
 )
 
-/** A terminal window with a working copy button. */
+/** A shell snippet with a working copy button. */
 const Terminal = ({ children }: { children: string }) => {
   const [copied, setCopied] = useState(false)
   const copy = () =>
@@ -213,19 +192,16 @@ const Terminal = ({ children }: { children: string }) => {
       setTimeout(() => setCopied(false), 1500)
     })
   return (
-    <div className="overflow-hidden rounded-xl bg-code">
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
-        <span aria-hidden="true" className="flex gap-1.5">
-          <span className="size-2.5 rounded-full bg-[#f87171]" />
-          <span className="size-2.5 rounded-full bg-[#fbbf24]" />
-          <span className="size-2.5 rounded-full bg-[#34d399]" />
-        </span>
-        <button type="button" onClick={copy} className="inline-flex items-center gap-1 text-xs text-white/70 hover:text-white">
-          {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
-          {copied ? 'Copied' : 'Copy'}
-        </button>
-      </div>
-      <pre className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-white">
+    <div className="group relative overflow-hidden rounded-xl border border-rule bg-code">
+      <button
+        type="button"
+        onClick={copy}
+        className="absolute top-2.5 right-2.5 inline-flex h-7 items-center gap-1 rounded-md border border-rule bg-surface px-2 text-xs text-muted transition-colors hover:text-ink"
+      >
+        {copied ? <CheckIcon className="size-3.5 text-open" /> : <CopyIcon className="size-3.5" />}
+        {copied ? 'Copied' : 'Copy'}
+      </button>
+      <pre className="overflow-x-auto p-4 pr-24 font-mono text-[13px] leading-relaxed text-ink">
         <code>{children}</code>
       </pre>
     </div>
@@ -233,5 +209,5 @@ const Terminal = ({ children }: { children: string }) => {
 }
 
 const Quote = ({ children }: { children: ReactNode }) => (
-  <blockquote className="rounded-xl border-l-[3px] border-link bg-well/70 px-4 py-3 text-[0.95rem]">{children}</blockquote>
+  <blockquote className="border-l-2 border-ink pl-4 text-muted italic">{children}</blockquote>
 )

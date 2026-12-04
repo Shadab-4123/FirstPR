@@ -46,25 +46,3 @@ export const isLevel = (value: string | undefined): value is Level =>
 
 /** Display name for a kind coming from the API (falls back to the raw value). */
 export const kindLabel = (value: string): string => KIND_LABELS[value as Kind] ?? value
-
-/** Each level's colour: top rule, badge, bar and button. */
-export const LEVEL_LOOK: Record<Level, { rule: string; badge: string; bar: string; button: string }> = {
-  new: {
-    rule: 'border-t-easy-dot',
-    badge: 'bg-easy-soft text-easy',
-    bar: 'bg-easy-fill',
-    button: 'bg-easy-fill hover:opacity-90',
-  },
-  some: {
-    rule: 'border-t-medium-dot',
-    badge: 'bg-medium-soft text-medium',
-    bar: 'bg-medium-fill',
-    button: 'bg-medium-fill hover:opacity-90',
-  },
-  experienced: {
-    rule: 'border-t-link',
-    badge: 'bg-link-soft text-link',
-    bar: 'bg-accent',
-    button: 'bg-accent hover:bg-accent-hover',
-  },
-}

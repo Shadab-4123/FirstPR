@@ -1,12 +1,12 @@
 import type { SVGProps } from 'react'
 
-/** A few line icons (24px grid, 2px stroke). Decorative: always next to text, so hidden from screen readers. */
+/** A few line icons (24px grid, 1.75px stroke). Decorative: always next to text, so hidden from screen readers. */
 const Svg = ({ children, className = '', ...rest }: SVGProps<SVGSVGElement>) => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth={2}
+    strokeWidth={1.75}
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
@@ -30,17 +30,6 @@ export const StarIcon = (p: P) => (
     <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z" />
   </Svg>
 )
-export const RepoIcon = (p: P) => (
-  <Svg {...p}>
-    <path d="M4 5a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z" />
-    <path d="M4 20a2 2 0 0 0 2 2h12v-4" />
-  </Svg>
-)
-export const PulseIcon = (p: P) => (
-  <Svg {...p}>
-    <path d="M22 12h-4l-3 8-6-16-3 8H2" />
-  </Svg>
-)
 export const ArrowLeftIcon = (p: P) => (
   <Svg {...p}>
     <path d="M19 12H5m6-6-6 6 6 6" />
@@ -62,32 +51,15 @@ export const CheckIcon = (p: P) => (
     <path d="m5 12 5 5L20 7" />
   </Svg>
 )
-export const CheckCircleIcon = (p: P) => (
-  <Svg {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="m8 12 3 3 5-6" />
-  </Svg>
-)
 export const AlertIcon = (p: P) => (
   <Svg {...p}>
     <path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
     <path d="M12 9v4m0 4h.01" />
   </Svg>
 )
-export const ClockIcon = (p: P) => (
-  <Svg {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 2" />
-  </Svg>
-)
 export const CommentIcon = (p: P) => (
   <Svg {...p}>
     <path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z" />
-  </Svg>
-)
-export const BookIcon = (p: P) => (
-  <Svg {...p}>
-    <path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z" />
   </Svg>
 )
 export const CopyIcon = (p: P) => (
@@ -101,22 +73,9 @@ export const ChevronDownIcon = (p: P) => (
     <path d="m6 9 6 6 6-6" />
   </Svg>
 )
-export const PullRequestIcon = (p: P) => (
-  <Svg {...p}>
-    <circle cx="6" cy="6" r="2.5" />
-    <circle cx="6" cy="18" r="2.5" />
-    <circle cx="18" cy="18" r="2.5" />
-    <path d="M6 8.5v7M18 15.5V9a3 3 0 0 0-3-3h-4m2-2.5L10.5 6 13 8.5" />
-  </Svg>
-)
 export const RefreshIcon = (p: P) => (
   <Svg {...p}>
     <path d="M20 11a8 8 0 0 0-14.5-4.5L4 8m0-4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16m0 4v-4h-4" />
-  </Svg>
-)
-export const CodeIcon = (p: P) => (
-  <Svg {...p}>
-    <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
   </Svg>
 )
 export const SunIcon = (p: P) => (
@@ -129,4 +88,15 @@ export const MoonIcon = (p: P) => (
   <Svg {...p}>
     <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
   </Svg>
+)
+export const XIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </Svg>
+)
+/** GitHub's mark, filled. Decorative like the others. */
+export const GitHubIcon = ({ className = '' }: P) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor" className={`shrink-0 ${className || 'size-4'}`}>
+    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+  </svg>
 )

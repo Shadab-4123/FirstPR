@@ -1,101 +1,118 @@
 @import 'tailwindcss';
 
-/* "Warm Editorial" design system (stitch_firstpr_web_app_ui/warm_editorial_open_source/DESIGN.md),
-   on cream paper rather than bright white, with a warm dark theme below.
-   Every text/background pair here passes WCAG AA (4.5:1) in both themes.
-   Text colours (link, easy, ...) and solid fills behind white text (accent, *-fill) are
-   separate tokens: in the dark theme text gets lighter, while fills must stay dark. */
+/* A quiet, neutral design system: near-white paper, near-black ink, hairline rules, and one
+   colour (green, GitHub's "open") used only for what is actually open and available.
+   Every text/background pair passes WCAG AA (4.5:1) in both themes. Buttons are ink on paper
+   in the light theme and paper on ink in the dark one, so `accent`/`on-accent` swap with it. */
 @theme {
-  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-paper: #faf6ee; /* canvas: cream */
-  --color-surface: #fffcf6; /* cards, header, inputs */
-  --color-well: #f3ede1; /* inset wells, quiet chips */
-  --color-ink: #1c1917; /* headings */
-  --color-body: #292524; /* body copy */
-  --color-muted: #6b6358;
-  --color-rule: #e8e1d3; /* hairline borders */
-  --color-rule-strong: #d4cab6;
-  --color-code: #1e293b; /* code blocks (dark in both themes) */
+  --color-paper: #ffffff; /* canvas */
+  --color-surface: #ffffff; /* raised things: menus, dialogs, inputs */
+  --color-well: #f5f5f5; /* hover fills, quiet chips, skeletons */
+  --color-ink: #0a0a0a; /* headings, primary text */
+  --color-body: #262626; /* body copy */
+  --color-muted: #6b6b6b; /* secondary text (5.3:1 on paper) */
+  --color-faint: #a3a3a3; /* decoration only, never text that must be read */
+  --color-rule: #ebebeb; /* hairlines */
+  --color-rule-strong: #d4d4d4; /* hovered hairlines, quiet pills */
+  --color-control: #8f8f8f; /* borders that alone mark a control (3:1 on paper) */
+  --color-code: #fafafa;
 
-  --color-link: #4338ca; /* links and interactive text */
-  --color-link-hover: #3730a3;
-  --color-link-soft: #ecebf8;
-  --color-link-line: #818cf8;
-  --color-accent: #4338ca; /* solid buttons, with white text */
-  --color-accent-hover: #3730a3;
+  --color-accent: #0a0a0a; /* primary buttons */
+  --color-accent-hover: #262626;
+  --color-on-accent: #ffffff;
 
-  --color-easy: #047857;
-  --color-easy-soft: #e8f4ec;
-  --color-easy-line: #a7f3d0;
-  --color-easy-dot: #10b981;
-  --color-easy-fill: #047857;
+  --color-open: #15803d; /* open / available / good (text) */
+  --color-open-soft: #f0fdf4;
+  --color-open-dot: #22c55e;
+
+  --color-easy: #15803d;
   --color-medium: #b45309;
-  --color-medium-soft: #fdf6e7;
-  --color-medium-line: #fde68a;
-  --color-medium-dot: #f59e0b;
-  --color-medium-fill: #b45309;
   --color-hard: #b91c1c;
-  --color-hard-soft: #fbe9e5;
-  --color-hard-line: #fecaca;
-  --color-hard-dot: #dc2626;
-  --color-hard-fill: #b91c1c;
+  --color-easy-dot: #22c55e;
+  --color-medium-dot: #f59e0b;
+  --color-hard-dot: #ef4444;
+  --color-warn-soft: #fffbeb;
 
-  /* Contribution graph: no contributions, then four greens, light to dark. */
-  --color-graph-0: #ebe4d6;
-  --color-graph-1: #10b981;
-  --color-graph-2: #059669;
-  --color-graph-3: #047857;
-  --color-graph-4: #064e3b;
+  /* Contribution graph: nothing that day, then four greens, light to dark. */
+  --color-graph-0: #ededed;
+  --color-graph-1: #9be9a8;
+  --color-graph-2: #40c463;
+  --color-graph-3: #30a14e;
+  --color-graph-4: #216e39;
 
-  --shadow-card: 0 1px 3px rgb(68 52 26 / 0.05), 0 4px 12px rgb(68 52 26 / 0.03);
-  --shadow-lift: 0 4px 6px -1px rgb(68 52 26 / 0.07), 0 10px 20px -3px rgb(68 52 26 / 0.05);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.12);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-enter: enter 0.45s var(--ease-out) both;
+  --animate-fade: fade 0.3s ease-out both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
 }
 
-/* Warm charcoal, not pure black: easier on the eyes, and the cards still read as cards. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-paper: #16140f;
-  --color-surface: #1f1c17;
-  --color-well: #2a261f;
-  --color-ink: #f5efe3;
-  --color-body: #ddd5c6;
-  --color-muted: #a59d8e;
-  --color-rule: #353028;
-  --color-rule-strong: #4b443a;
-  --color-code: #0e0d0a;
+  --color-paper: #0a0a0a;
+  --color-surface: #141414;
+  --color-well: #1a1a1a;
+  --color-ink: #fafafa;
+  --color-body: #d4d4d4;
+  --color-muted: #a1a1a1;
+  --color-faint: #525252;
+  --color-rule: #222222;
+  --color-rule-strong: #333333;
+  --color-control: #6b6b6b;
+  --color-code: #111111;
 
-  --color-link: #a5b4fc;
-  --color-link-hover: #c7d2fe;
-  --color-link-soft: #26254a;
-  --color-link-line: #6366f1;
-  --color-accent: #4f46e5;
-  --color-accent-hover: #4338ca;
+  --color-accent: #fafafa;
+  --color-accent-hover: #e5e5e5;
+  --color-on-accent: #0a0a0a;
 
-  --color-easy: #6ee7b7;
-  --color-easy-soft: #13291f;
-  --color-easy-line: #1f5c43;
-  --color-easy-dot: #34d399;
-  --color-medium: #fcd34d;
-  --color-medium-soft: #2e2412;
-  --color-medium-line: #6b4f15;
-  --color-medium-dot: #f59e0b;
-  --color-hard: #fca5a5;
-  --color-hard-soft: #33191a;
-  --color-hard-line: #7a2a24;
-  --color-hard-dot: #f87171;
+  --color-open: #4ade80;
+  --color-open-soft: #0d1f14;
+  --color-open-dot: #22c55e;
 
-  /* Dark mode: the busiest days are the brightest. */
-  --color-graph-0: #2a261f;
+  --color-easy: #4ade80;
+  --color-medium: #fbbf24;
+  --color-hard: #f87171;
+  --color-warn-soft: #1f1708;
+
+  /* Dark mode: the busiest days are the brightest, as on GitHub. */
+  --color-graph-0: #1c1c1c;
   --color-graph-1: #0e4429;
   --color-graph-2: #006d32;
   --color-graph-3: #26a641;
   --color-graph-4: #39d353;
 
-  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.3);
-  --shadow-lift: 0 4px 6px -1px rgb(0 0 0 / 0.35), 0 10px 20px -3px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+}
+
+/* Bars that fill from the left when they appear (health, stats). */
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 html {
@@ -103,7 +120,27 @@ html {
   background: var(--color-paper);
   color: var(--color-body);
   font-family: var(--font-sans);
+  font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-open-dot) 28%, transparent);
+}
+
+/* Switching theme: colours cross-fade instead of snapping (src/lib/theme.ts adds the class
+   for the length of the switch only, so ordinary hovers stay instant). */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    fill 0.3s ease !important;
 }
 
 /* Open dropdown lists: Chrome draws them with its own light background unless options
@@ -113,10 +150,33 @@ option {
   color: var(--color-body);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-link);
-  outline-offset: 2px;
-  border-radius: 4px;
+/* In the base layer, so a utility like outline-none can still override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Loading placeholders: a soft sweep rather than a blink. */
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--color-well) 0%,
+    color-mix(in srgb, var(--color-well) 40%, var(--color-paper)) 50%,
+    var(--color-well) 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* The sign-in offer: fades and rises in, over a dimmed page. */
+dialog[open] {
+  animation: enter 0.3s var(--ease-out) both;
+}
+dialog[open]::backdrop {
+  animation: fade 0.3s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

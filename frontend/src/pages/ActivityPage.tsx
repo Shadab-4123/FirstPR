@@ -6,7 +6,7 @@ import { ContributionGraph } from '../components/ContributionGraph'
 import { ExternalIcon } from '../components/icons'
 import { Notice } from '../components/ResultStates'
 import { PageLayout } from '../components/SiteHeader'
-import { btnPrimary, btnSecondary, card, eyebrow } from '../components/ui'
+import { btnPrimary, btnSecondary, pageTitle, panel, textLink } from '../components/ui'
 import { activityStats, formatDay } from '../lib/contributions'
 import { useMe } from '../lib/saved'
 
@@ -23,13 +23,9 @@ export const ActivityPage = () => {
 
   return (
     <PageLayout>
-      <p className={eyebrow}>
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-easy-dot" />
-        From your GitHub profile
-      </p>
-      <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-ink sm:text-4xl">Your activity</h1>
+      <h1 className={pageTitle}>Your activity</h1>
 
-      <div className="mt-6">
+      <div className="mt-10">
         {me.isPending ? (
           <GraphSkeleton />
         ) : !me.data ? (
@@ -75,13 +71,13 @@ const Activity = ({ calendar, login, avatar }: { calendar: ContributionCalendar;
   const stats = activityStats(calendar.weeks)
   return (
     <>
-      <section className={`${card} p-6 sm:p-8`} aria-labelledby="graph-title">
+      <section className={`${panel} p-5 sm:p-7`} aria-labelledby="graph-title">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            {avatar && <img src={avatar} alt="" className="size-12 rounded-full border border-rule" />}
+            {avatar && <img src={avatar} alt="" className="size-11 rounded-full" />}
             <div>
-              <p className="font-mono text-sm text-link">{login}</p>
-              <h2 id="graph-title" className="text-xl font-semibold text-ink">
+              <p className="text-sm text-muted">@{login}</p>
+              <h2 id="graph-title" className="text-lg font-semibold tracking-tight text-ink">
                 {calendar.total.toLocaleString()} contribution{calendar.total === 1 ? '' : 's'} in the last year
               </h2>
             </div>
@@ -97,7 +93,7 @@ const Activity = ({ calendar, login, avatar }: { calendar: ContributionCalendar;
         </div>
       </section>
 
-      <dl className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat term="Days you contributed" value={stats.activeDays.toLocaleString()} note="in the last year" />
         <Stat term="Longest streak" value={days(stats.longestStreak)} note="days in a row" />
         <Stat term="Current streak" value={days(stats.currentStreak)} note={stats.currentStreak ? 'and counting' : 'start one today'} />
@@ -108,10 +104,10 @@ const Activity = ({ calendar, login, avatar }: { calendar: ContributionCalendar;
         />
       </dl>
 
-      <p className="mt-6 rounded-2xl bg-link-soft p-5 text-sm leading-relaxed text-body">
+      <p className="mt-8 max-w-prose text-sm leading-relaxed text-muted">
         Commits, pull requests, issues and reviews all count, exactly as on GitHub. Private work shows only if you turned
         on "Include private contributions" in your GitHub profile settings. Your merged first PR will land here too:{' '}
-        <Link to="/my-issues" className="font-semibold text-link underline">
+        <Link to="/my-issues" className={textLink}>
           track it in My issues
         </Link>
         .
@@ -123,11 +119,11 @@ const Activity = ({ calendar, login, avatar }: { calendar: ContributionCalendar;
 const days = (n: number) => n.toLocaleString()
 
 const Stat = ({ term, value, note }: { term: string; value: string; note: string }) => (
-  <div className={`${card} p-5`}>
-    <dt className="text-xs font-semibold text-muted">{term}</dt>
-    <dd className="mt-1 text-3xl font-bold text-ink tabular-nums">{value}</dd>
+  <div className={`${panel} p-5`}>
+    <dt className="text-xs font-medium text-muted">{term}</dt>
+    <dd className="mt-2 text-3xl font-semibold tracking-tight text-ink tabular-nums">{value}</dd>
     <dd className="mt-0.5 text-xs text-muted">{note}</dd>
   </div>
 )
 
-const GraphSkeleton = () => <div aria-hidden="true" className={`${card} h-64 animate-pulse`} />
+const GraphSkeleton = () => <div aria-hidden="true" className="skeleton h-64 rounded-xl" />

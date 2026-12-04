@@ -10,19 +10,21 @@ const watchTheme = (onChange: () => void) => {
   return () => observer.disconnect()
 }
 
-/** One button: switches between the light (cream) and dark themes. */
+/** One button: switches between the light and dark themes. The icons turn and cross-fade. */
 export const ThemeToggle = () => {
   const theme = useSyncExternalStore(watchTheme, currentTheme)
   const next = theme === 'dark' ? 'light' : 'dark'
+  const icon = 'absolute size-[17px] transition-[opacity,transform] duration-300 ease-out'
   return (
     <button
       type="button"
       onClick={() => chooseTheme(next)}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="flex size-9 items-center justify-center rounded-lg border border-rule text-body transition hover:bg-well hover:text-link"
+      className="relative flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-well hover:text-ink"
     >
-      {theme === 'dark' ? <SunIcon className="size-[18px]" /> : <MoonIcon className="size-[18px]" />}
+      <SunIcon className={`${icon} ${theme === 'dark' ? 'rotate-0 opacity-100' : '-rotate-90 scale-50 opacity-0'}`} />
+      <MoonIcon className={`${icon} ${theme === 'dark' ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 opacity-100'}`} />
     </button>
   )
 }
