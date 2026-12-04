@@ -5,12 +5,13 @@ import { api, type Difficulty, type Kind, type Level } from '../api/client'
 import { type BarFilters, FilterBar } from '../components/FilterBar'
 import { IssueRow } from '../components/IssueRow'
 import { Pagination } from '../components/Pagination'
-import { ArrowLeftIcon, ArrowRightIcon } from '../components/icons'
+import { ArrowLeftIcon, ArrowRightIcon, BookIcon, LayersIcon } from '../components/icons'
 import { ErrorState, Notice, ResultsSkeleton } from '../components/ResultStates'
 import { PageLayout } from '../components/SiteHeader'
-import { btnPrimary, pageLead, pageTitle } from '../components/ui'
+import { btnPrimary, card, cardHover, iconTile } from '../components/ui'
+import { KIND_ICON, LEVEL_ICON } from '../lib/icons-map'
 import { scrollToTop } from '../lib/format'
-import { KIND_LABELS, LEVEL_INFO, LEVELS, isLevel, kindLabel } from '../lib/levels'
+import { KIND_LABELS, LEVEL_INFO, LEVEL_LOOK, LEVELS, isLevel, kindLabel } from '../lib/levels'
 
 const PAGE_SIZE = 20
 
@@ -70,36 +71,42 @@ const LevelIssues = ({ level }: { level: Level }) => {
   const total = issues.data?.total ?? 0
 
   const step = LEVELS.indexOf(level) + 1
+  const look = LEVEL_LOOK[level]
+  const Icon = LEVEL_ICON[level]
 
   return (
     <PageLayout>
       <Link
         to="/explore"
-        className="-ml-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted transition-colors hover:bg-well hover:text-ink"
+        className="-ml-2 inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted transition-colors hover:bg-well hover:text-ink"
       >
         <ArrowLeftIcon /> All levels
       </Link>
 
-      <header className="mt-6 max-w-2xl">
-        <p className="text-sm text-muted">Level {step}</p>
-        <h1 className={`${pageTitle} mt-3`}>{info.title}</h1>
-        <p className="mt-3 text-base leading-relaxed text-body">{info.who}</p>
-        <p className={`${pageLead} mt-1 text-sm`}>{info.what}</p>
+      <header className={`${card} mt-3 flex animate-enter flex-col gap-5 p-5 sm:p-6 md:flex-row md:items-center md:justify-between`}>
+        <div className="flex items-start gap-4">
+          <span className={`${iconTile} size-12 ${look.fill} text-white`}>
+            <Icon className="size-6" />
+          </span>
+          <div className="min-w-0 max-w-2xl">
+            <p className={`text-xs font-semibold ${look.text}`}>Level {step}</p>
+            <h1 className="text-2xl leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-3xl">{info.title}</h1>
+            <p className="mt-2 text-[15px] leading-relaxed text-body">{info.who}</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted">{info.what}</p>
+          </div>
+        </div>
         {summary && (
-          <p className="mt-5 inline-flex items-center gap-2 text-sm text-muted">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-open-dot" />
-            <span>
-              <span className="font-medium text-ink tabular-nums">{summary.total.toLocaleString()}</span> open,
-              unclaimed issues
-            </span>
+          <p className="shrink-0 text-sm text-muted md:text-right">
+            <span className="block text-3xl font-semibold text-ink tabular-nums">{summary.total.toLocaleString()}</span>
+            open, unclaimed issues
           </p>
         )}
       </header>
 
       {level === 'new' && <GuideCallout />}
 
-      <div className="mt-10 space-y-4">
-        <nav aria-label="Kind of work" className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+      <div className="mt-5 space-y-3">
+        <nav aria-label="Kind of work" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <ul className="flex gap-1.5 whitespace-nowrap sm:flex-wrap">
             {/* Counts are for the whole level, so they'd mislead once other filters are set. */}
             <KindChip
@@ -111,6 +118,7 @@ const LevelIssues = ({ level }: { level: Level }) => {
             {summary?.kinds.map((k) => (
               <KindChip
                 key={k.value}
+                kind={k.value as Kind}
                 label={kindLabel(k.value)}
                 count={filtered ? undefined : k.count}
                 active={kind === k.value}
@@ -125,7 +133,7 @@ const LevelIssues = ({ level }: { level: Level }) => {
             <button
               type="button"
               onClick={clearFilters}
-              className="h-8 animate-fade rounded-full px-2.5 text-sm text-muted transition-colors hover:text-ink"
+              className="h-9 animate-fade rounded-lg px-2.5 text-sm font-medium text-muted transition-colors hover:bg-well hover:text-ink"
             >
               Clear filters
             </button>
@@ -133,15 +141,15 @@ const LevelIssues = ({ level }: { level: Level }) => {
         </section>
       </div>
 
-      <div className="mt-6 border-t border-rule">
+      <div className="mt-5">
         {issues.isPending ? (
           <ResultsSkeleton />
         ) : issues.isError ? (
-          <div className="mt-6">
+          <div>
             <ErrorState message={issues.error.message} onRetry={() => issues.refetch()} />
           </div>
         ) : total === 0 ? (
-          <div className="mt-6">
+          <div>
           <Notice
             title={filtered ? 'No issues match these filters.' : 'Nothing here yet.'}
             action={
@@ -161,7 +169,7 @@ const LevelIssues = ({ level }: { level: Level }) => {
           </div>
         ) : (
           <>
-            <ul className={`transition-opacity duration-200 ${issues.isPlaceholderData ? 'opacity-50' : ''}`}>
+            <ul className={`space-y-3 transition-opacity duration-200 ${issues.isPlaceholderData ? 'opacity-50' : ''}`}>
               {issues.data.items.map((issue, i) => (
                 <IssueRow key={issue.id} issue={issue} index={i} />
               ))}
@@ -182,33 +190,39 @@ const LevelIssues = ({ level }: { level: Level }) => {
   )
 }
 
-type KindChipProps = { label: string; count: number | undefined; active: boolean; onClick: () => void }
+type KindChipProps = { label: string; kind?: Kind; count: number | undefined; active: boolean; onClick: () => void }
 
-const KindChip = ({ label, count, active, onClick }: KindChipProps) => (
-  <li>
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm transition-colors ${
-        active ? 'bg-well font-medium text-ink' : 'text-muted hover:bg-well/60 hover:text-ink'
-      }`}
-    >
-      {label}
-      {count !== undefined && <span className="text-xs text-muted tabular-nums">{count}</span>}
-    </button>
-  </li>
-)
+const KindChip = ({ label, kind, count, active, onClick }: KindChipProps) => {
+  const Icon = kind ? KIND_ICON[kind] : LayersIcon
+  return (
+    <li>
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={onClick}
+        className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors ${
+          active ? 'border-brand-fill bg-brand-fill text-white' : 'border-rule bg-surface text-body hover:bg-well'
+        }`}
+      >
+        <Icon aria-hidden="true" className="size-4" />
+        {label}
+        {count !== undefined && (
+          <span className={`text-xs tabular-nums ${active ? 'text-white/80' : 'text-muted'}`}>{count}</span>
+        )}
+      </button>
+    </li>
+  )
+}
 
 const GuideCallout = () => (
-  <Link
-    to="/guide"
-    className="group mt-8 flex max-w-2xl items-center justify-between gap-4 rounded-xl border border-rule px-5 py-4 transition-colors hover:border-rule-strong hover:bg-well/50"
-  >
-    <span>
-      <span className="block text-sm font-medium text-ink">First time? Start with the guide.</span>
+  <Link to="/guide" className={`${card} ${cardHover} group mt-4 flex items-center gap-4 p-4`}>
+    <span className={`${iconTile} size-10 bg-brand-soft text-brand`}>
+      <BookIcon className="size-5" />
+    </span>
+    <span className="min-w-0 flex-1">
+      <span className="block font-semibold text-ink">First time? Start with the guide.</span>
       <span className="block text-sm text-muted">Six steps from picking an issue to opening your pull request.</span>
     </span>
-    <ArrowRightIcon className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+    <ArrowRightIcon className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
   </Link>
 )

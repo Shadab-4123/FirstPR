@@ -6,7 +6,7 @@ export type Theme = 'light' | 'dark'
 const KEY = 'firstpr-theme'
 
 /** The browser bar on phones takes the page's colour. */
-const BAR_COLOURS: Record<Theme, string> = { light: '#ffffff', dark: '#0a0a0a' }
+const BAR_COLOURS: Record<Theme, string> = { light: '#ffffff', dark: '#151b23' }
 
 export const currentTheme = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 

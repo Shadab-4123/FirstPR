@@ -47,8 +47,8 @@ export const AccountMenu = () => {
     // Come back to the page you were on after GitHub.
     const here = location.pathname + location.search
     return (
-      <a href={signInUrl(here)} className={`${btnPrimary} h-8 px-3`}>
-        <GitHubIcon className="size-4" />
+      <a href={signInUrl(here)} className={`${btnPrimary} h-9 px-3`}>
+        <GitHubIcon className="hidden size-4 sm:block" />
         <span>
           Sign in<span className="hidden sm:inline"> with GitHub</span>
         </span>
@@ -71,12 +71,12 @@ export const AccountMenu = () => {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={`Account: ${login}`}
-        className="flex h-8 items-center gap-2 rounded-full p-0.5 pr-2.5 text-sm text-ink transition-colors hover:bg-well"
+        className="flex h-9 items-center gap-2 rounded-full p-0.5 text-sm text-ink transition-colors hover:bg-well sm:pr-3"
       >
         {avatar_url ? (
-          <img src={avatar_url} alt="" className="size-7 rounded-full" />
+          <img src={avatar_url} alt="" className="size-8 rounded-full border border-rule" />
         ) : (
-          <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-well text-xs font-semibold uppercase">
+          <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand uppercase">
             {login[0]}
           </span>
         )}
@@ -85,10 +85,10 @@ export const AccountMenu = () => {
       {open && (
         <div
           id={panelId}
-          className="absolute right-0 z-40 mt-2 w-56 origin-top-right animate-enter rounded-xl border border-rule bg-surface p-1 shadow-pop"
+          className="absolute right-0 z-40 mt-2 w-56 origin-top-right animate-enter rounded-xl border border-rule bg-surface p-1.5 shadow-pop"
         >
           <div className="px-3 py-2.5">
-            <p className="truncate text-sm font-medium text-ink">{name ?? login}</p>
+            <p className="truncate text-sm font-semibold text-ink">{name ?? login}</p>
             <p className="truncate text-xs text-muted">@{login}</p>
           </div>
           <div aria-hidden="true" className="my-1 h-px bg-rule" />
@@ -101,7 +101,7 @@ export const AccountMenu = () => {
               key={to}
               to={to}
               onClick={() => setOpen(false)}
-              className="block rounded-md px-3 py-1.5 text-sm text-body transition-colors hover:bg-well hover:text-ink"
+              className="block rounded-lg px-3 py-2 text-sm text-body transition-colors hover:bg-well hover:text-ink"
             >
               {text}
             </Link>
@@ -115,7 +115,7 @@ export const AccountMenu = () => {
               logout.mutate()
             }}
             disabled={logout.isPending}
-            className="block w-full rounded-md px-3 py-1.5 text-left text-sm text-body transition-colors hover:bg-well hover:text-ink disabled:opacity-50"
+            className="block w-full rounded-lg px-3 py-2 text-left text-sm text-body transition-colors hover:bg-hard-soft hover:text-hard disabled:opacity-50"
           >
             Sign out
           </button>

@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { signInUrl } from '../api/client'
 import { useMe, useSaved, useSavedActions } from '../lib/saved'
 import { StatusPicker } from './StatusPicker'
-import { btnSecondary, panel, textLink } from './ui'
+import { btnSecondary, card, textLink } from './ui'
 
 /** On the issue page: save it to My issues, then mark how far you've got. */
 export const TrackIssue = ({ issueId }: { issueId: number }) => {
@@ -14,18 +14,18 @@ export const TrackIssue = ({ issueId }: { issueId: number }) => {
   const location = useLocation()
 
   const frame = (body: ReactNode) => (
-    <section aria-labelledby="track" className={`${panel} p-4`}>
-      <h2 id="track" className="text-sm font-medium text-ink">
+    <section aria-labelledby="track" className={`${card} p-5`}>
+      <h2 id="track" className="font-semibold text-ink">
         Track this issue
       </h2>
       {body}
     </section>
   )
 
-  if (me.isPending || (me.data && saved.isPending)) return <div className="skeleton h-20 rounded-xl" aria-hidden="true" />
+  if (me.isPending || (me.data && saved.isPending)) return <div className="skeleton h-28 rounded-xl" aria-hidden="true" />
   if (!me.data) {
     return frame(
-      <p className="mt-1 text-sm leading-relaxed text-muted">
+      <p className="mt-1.5 text-sm leading-relaxed text-muted">
         <a href={signInUrl(location.pathname)} className={textLink}>
           Sign in
         </a>{' '}
@@ -42,7 +42,7 @@ export const TrackIssue = ({ issueId }: { issueId: number }) => {
     <>
       {entry ? (
         <>
-          <p className="mt-1 mb-3 text-sm text-muted">
+          <p className="mt-1.5 mb-3 text-sm text-muted">
             Saved in{' '}
             <Link to="/my-issues" className={textLink}>
               My issues
@@ -66,7 +66,7 @@ export const TrackIssue = ({ issueId }: { issueId: number }) => {
         </>
       ) : (
         <>
-          <p className="mt-1 mb-3 text-sm leading-relaxed text-muted">
+          <p className="mt-1.5 mb-4 text-sm leading-relaxed text-muted">
             Keep it in My issues and mark your progress: working on it, PR opened, merged.
           </p>
           <button

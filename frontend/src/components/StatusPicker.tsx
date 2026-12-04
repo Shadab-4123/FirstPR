@@ -28,32 +28,32 @@ export const StatusPicker = ({
             <li
               key={status.value}
               className="relative flex gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-well/70
-                has-focus-visible:outline-2 has-focus-visible:outline-ink"
+                has-focus-visible:outline-2 has-focus-visible:outline-brand-dot"
             >
               {/* The line joining this step to the next. */}
               {i < STATUSES.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className={`absolute top-7 bottom-[-6px] left-[17px] w-px transition-colors duration-300 ${done ? 'bg-ink' : 'bg-rule-strong'}`}
+                  className={`absolute top-7 bottom-[-6px] left-[17px] w-px transition-colors duration-300 ${done ? 'bg-easy-dot' : 'bg-rule-strong'}`}
                 />
               )}
               <span
                 aria-hidden="true"
                 className={`relative mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
                   checked
-                    ? 'border-ink bg-ink ring-4 ring-ink/10'
+                    ? 'border-emerald-fill bg-emerald-fill ring-4 ring-easy-dot/20'
                     : done
-                    ? 'border-ink bg-ink text-paper'
+                    ? 'border-emerald-fill bg-emerald-fill text-white'
                     : 'border-control bg-surface'
                 }`}
               >
                 {done && <CheckIcon className="size-3" />}
-                {checked && <span className="size-1.5 rounded-full bg-paper" />}
+                {checked && <span className="size-1.5 rounded-full bg-white" />}
               </span>
               <span className="min-w-0 flex-1">
                 <label
                   className={`block cursor-pointer text-sm after:absolute after:inset-0 ${
-                    checked ? 'font-medium text-ink' : 'text-body'
+                    checked ? 'font-semibold text-easy' : 'text-body'
                   }`}
                 >
                   <input

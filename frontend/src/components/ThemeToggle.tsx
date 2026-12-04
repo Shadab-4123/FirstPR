@@ -21,7 +21,7 @@ export const ThemeToggle = () => {
       onClick={() => chooseTheme(next)}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="relative flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-well hover:text-ink"
+      className="relative flex size-9 items-center justify-center rounded-lg border border-rule text-muted transition-colors hover:bg-well hover:text-ink"
     >
       <SunIcon className={`${icon} ${theme === 'dark' ? 'rotate-0 opacity-100' : '-rotate-90 scale-50 opacity-0'}`} />
       <MoonIcon className={`${icon} ${theme === 'dark' ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 opacity-100'}`} />

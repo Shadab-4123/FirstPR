@@ -1,52 +1,76 @@
 @import 'tailwindcss';
 
-/* A quiet, neutral design system: near-white paper, near-black ink, hairline rules, and one
-   colour (green, GitHub's "open") used only for what is actually open and available.
-   Every text/background pair passes WCAG AA (4.5:1) in both themes. Buttons are ink on paper
-   in the light theme and paper on ink in the dark one, so `accent`/`on-accent` swap with it. */
+/* FirstPR design system. Neutrals follow GitHub's own (the site lives next to GitHub, so it should
+   feel at home there); the brand is the indigo of the FirstPR logo. Colour carries meaning only:
+   green easy / level 1 / open, amber medium, red hard, sky level 2, violet level 3 / merged.
+   Every text/background pair passes WCAG AA (4.5:1) in both themes. `*-fill` colours sit behind
+   white text and are the same in both themes. */
 @theme {
   --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-paper: #ffffff; /* canvas */
-  --color-surface: #ffffff; /* raised things: menus, dialogs, inputs */
-  --color-well: #f5f5f5; /* hover fills, quiet chips, skeletons */
-  --color-ink: #0a0a0a; /* headings, primary text */
-  --color-body: #262626; /* body copy */
-  --color-muted: #6b6b6b; /* secondary text (5.3:1 on paper) */
-  --color-faint: #a3a3a3; /* decoration only, never text that must be read */
-  --color-rule: #ebebeb; /* hairlines */
-  --color-rule-strong: #d4d4d4; /* hovered hairlines, quiet pills */
-  --color-control: #8f8f8f; /* borders that alone mark a control (3:1 on paper) */
-  --color-code: #fafafa;
+  --color-paper: #f6f8fa; /* canvas */
+  --color-surface: #ffffff; /* cards */
+  --color-well: #eff2f5; /* insets, chips, hover fills */
+  --color-ink: #1f2328; /* headings */
+  --color-body: #2f363d;
+  --color-muted: #59636e;
+  --color-faint: #8c959f; /* decoration only */
+  --color-rule: #d8dee4;
+  --color-rule-strong: #c4ccd5;
+  --color-control: #818b98; /* borders that alone mark a control (3:1) */
 
-  --color-accent: #0a0a0a; /* primary buttons */
-  --color-accent-hover: #262626;
-  --color-on-accent: #ffffff;
+  --color-brand: #4338ca; /* links, active states */
+  --color-brand-soft: #eef2ff;
+  --color-brand-line: #c7d2fe;
+  --color-brand-dot: #6366f1;
+  --color-brand-fill: #4f46e5; /* buttons, white text 6.3:1 */
+  --color-brand-fill-hover: #4338ca;
+  --color-logo: #4338ca; /* the original FirstPR logo tile */
 
-  --color-open: #15803d; /* open / available / good (text) */
-  --color-open-soft: #f0fdf4;
-  --color-open-dot: #22c55e;
+  --color-easy: #1a7f37;
+  --color-easy-soft: #dafbe1;
+  --color-easy-line: #aceebb;
+  --color-easy-dot: #2da44e;
+  --color-medium: #9a6700;
+  --color-medium-soft: #fff8c5;
+  --color-medium-line: #eac54f;
+  --color-medium-dot: #d4a72c;
+  --color-hard: #cf222e;
+  --color-hard-soft: #ffebe9;
+  --color-hard-line: #ffcecb;
+  --color-hard-dot: #e5534b;
+  --color-sky: #0969da;
+  --color-sky-soft: #ddf4ff;
+  --color-sky-line: #b6e3ff;
+  --color-sky-dot: #218bff;
+  --color-violet: #8250df;
+  --color-violet-soft: #fbefff;
+  --color-violet-line: #e5d4fb;
+  --color-violet-dot: #a475f9;
 
-  --color-easy: #15803d;
-  --color-medium: #b45309;
-  --color-hard: #b91c1c;
-  --color-easy-dot: #22c55e;
-  --color-medium-dot: #f59e0b;
-  --color-hard-dot: #ef4444;
-  --color-warn-soft: #fffbeb;
+  --color-emerald-fill: #1a7f37;
+  --color-sky-fill: #0969da;
+  --color-violet-fill: #8250df;
+  --color-amber-fill: #9a6700;
+  --color-rose-fill: #cf222e;
 
-  /* Contribution graph: nothing that day, then four greens, light to dark. */
-  --color-graph-0: #ededed;
+  --color-code: #f6f8fa;
+
+  /* Contribution graph: GitHub's own greens. */
+  --color-graph-0: #ebedf0;
   --color-graph-1: #9be9a8;
   --color-graph-2: #40c463;
   --color-graph-3: #30a14e;
   --color-graph-4: #216e39;
 
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.12);
+  --shadow-card: 0 1px 0 rgb(31 35 40 / 0.04);
+  --shadow-lift: 0 3px 6px rgb(140 149 159 / 0.15);
+  --shadow-pop: 0 8px 24px rgb(140 149 159 / 0.2);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-enter: enter 0.45s var(--ease-out) both;
+  --animate-enter: enter 0.35s var(--ease-out) both;
   --animate-fade: fade 0.3s ease-out both;
   --animate-shimmer: shimmer 1.6s linear infinite;
 
@@ -71,47 +95,78 @@
   }
 }
 
+/* GitHub's dark theme colours, so the site matches GitHub at night too. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-paper: #0a0a0a;
-  --color-surface: #141414;
-  --color-well: #1a1a1a;
-  --color-ink: #fafafa;
-  --color-body: #d4d4d4;
-  --color-muted: #a1a1a1;
-  --color-faint: #525252;
-  --color-rule: #222222;
-  --color-rule-strong: #333333;
-  --color-control: #6b6b6b;
-  --color-code: #111111;
+  --color-paper: #0d1117;
+  --color-surface: #151b23;
+  --color-well: #212830;
+  --color-ink: #f0f6fc;
+  --color-body: #d1d7e0;
+  --color-muted: #9198a1;
+  --color-faint: #656c76;
+  --color-rule: #2a313c;
+  --color-rule-strong: #3d444d;
+  --color-control: #656c76;
 
-  --color-accent: #fafafa;
-  --color-accent-hover: #e5e5e5;
-  --color-on-accent: #0a0a0a;
+  --color-brand: #a5b4fc;
+  --color-brand-soft: #1e1b4b;
+  --color-brand-line: #3730a3;
+  --color-brand-dot: #818cf8;
+  --color-brand-fill: #4f46e5;
+  --color-brand-fill-hover: #6366f1;
+  --color-logo: #4f46e5;
 
-  --color-open: #4ade80;
-  --color-open-soft: #0d1f14;
-  --color-open-dot: #22c55e;
+  --color-easy: #3fb950;
+  --color-easy-soft: #12261e;
+  --color-easy-line: #1f6f3c;
+  --color-easy-dot: #3fb950;
+  --color-medium: #d29922;
+  --color-medium-soft: #272115;
+  --color-medium-line: #7a5a12;
+  --color-medium-dot: #d29922;
+  --color-hard: #f85149;
+  --color-hard-soft: #2d1416;
+  --color-hard-line: #8e1519;
+  --color-hard-dot: #f85149;
+  --color-sky: #58a6ff;
+  --color-sky-soft: #0c2d4b;
+  --color-sky-line: #1f4b7a;
+  --color-sky-dot: #58a6ff;
+  --color-violet: #bc8cff;
+  --color-violet-soft: #2a1e43;
+  --color-violet-line: #5a3d91;
+  --color-violet-dot: #bc8cff;
 
-  --color-easy: #4ade80;
-  --color-medium: #fbbf24;
-  --color-hard: #f87171;
-  --color-warn-soft: #1f1708;
+  --color-emerald-fill: #238636;
+  --color-sky-fill: #1f6feb;
+  --color-violet-fill: #8957e5;
+  --color-amber-fill: #9e6a03;
+  --color-rose-fill: #da3633;
 
-  /* Dark mode: the busiest days are the brightest, as on GitHub. */
-  --color-graph-0: #1c1c1c;
+  --color-code: #0d1117;
+
+  --color-graph-0: #212830;
   --color-graph-1: #0e4429;
   --color-graph-2: #006d32;
   --color-graph-3: #26a641;
   --color-graph-4: #39d353;
 
-  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --shadow-card: 0 0 transparent;
+  --shadow-lift: 0 3px 6px rgb(1 4 9 / 0.5);
+  --shadow-pop: 0 8px 24px rgb(1 4 9 / 0.75);
 }
 
-/* Bars that fill from the left when they appear (health, stats). */
+/* Bars that fill from the left when they appear (health, stats, levels). */
 @keyframes grow {
   from {
     transform: scaleX(0);
+  }
+}
+/* Rings that draw themselves (health score). */
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--ring-length);
   }
 }
 
@@ -120,14 +175,17 @@ html {
   background: var(--color-paper);
   color: var(--color-body);
   font-family: var(--font-sans);
-  font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: clip; /* a stray wide element must never make the whole page slide sideways */
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-open-dot) 28%, transparent);
+  background: color-mix(in srgb, var(--color-brand-dot) 25%, transparent);
 }
 
 /* Switching theme: colours cross-fade instead of snapping (src/lib/theme.ts adds the class
@@ -137,10 +195,10 @@ html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
   transition:
-    background-color 0.3s ease,
-    border-color 0.3s ease,
-    color 0.3s ease,
-    fill 0.3s ease !important;
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    fill 0.25s ease !important;
 }
 
 /* Open dropdown lists: Chrome draws them with its own light background unless options
@@ -153,7 +211,7 @@ option {
 /* In the base layer, so a utility like outline-none can still override it. */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-brand-dot);
     outline-offset: 2px;
   }
 }
@@ -164,7 +222,7 @@ option {
   background: linear-gradient(
     90deg,
     var(--color-well) 0%,
-    color-mix(in srgb, var(--color-well) 40%, var(--color-paper)) 50%,
+    color-mix(in srgb, var(--color-well) 40%, var(--color-surface)) 50%,
     var(--color-well) 100%
   );
   background-size: 200% 100%;
@@ -173,10 +231,10 @@ option {
 
 /* The sign-in offer: fades and rises in, over a dimmed page. */
 dialog[open] {
-  animation: enter 0.3s var(--ease-out) both;
+  animation: enter 0.25s var(--ease-out) both;
 }
 dialog[open]::backdrop {
-  animation: fade 0.3s ease-out both;
+  animation: fade 0.25s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

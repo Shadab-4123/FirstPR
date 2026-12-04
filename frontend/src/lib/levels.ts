@@ -46,3 +46,38 @@ export const isLevel = (value: string | undefined): value is Level =>
 
 /** Display name for a kind coming from the API (falls back to the raw value). */
 export const kindLabel = (value: string): string => KIND_LABELS[value as Kind] ?? value
+
+/** Each level's look, used by every page that shows levels: level 1 green (start here),
+ *  2 blue, 3 purple. Fills keep white text in both themes. */
+export const LEVEL_LOOK: Record<
+  Level,
+  { tone: 'green' | 'sky' | 'violet'; text: string; soft: string; line: string; bar: string; fill: string; pill: string }
+> = {
+  new: {
+    tone: 'green',
+    text: 'text-easy',
+    soft: 'bg-easy-soft',
+    line: 'border-easy-line',
+    bar: 'bg-easy-dot',
+    fill: 'bg-emerald-fill',
+    pill: 'bg-easy-soft text-easy',
+  },
+  some: {
+    tone: 'sky',
+    text: 'text-sky',
+    soft: 'bg-sky-soft',
+    line: 'border-sky-line',
+    bar: 'bg-sky-dot',
+    fill: 'bg-sky-fill',
+    pill: 'bg-sky-soft text-sky',
+  },
+  experienced: {
+    tone: 'violet',
+    text: 'text-violet',
+    soft: 'bg-violet-soft',
+    line: 'border-violet-line',
+    bar: 'bg-violet-dot',
+    fill: 'bg-violet-fill',
+    pill: 'bg-violet-soft text-violet',
+  },
+}

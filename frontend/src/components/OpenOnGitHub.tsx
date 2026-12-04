@@ -46,7 +46,7 @@ export const OpenOnGitHub = ({ url }: { url: string }) => {
         aria-labelledby="sign-in-title"
         // A click on the backdrop lands on the dialog itself: treat it like "close".
         onClick={(e) => e.target === e.currentTarget && close()}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-rule bg-surface p-0 text-body shadow-pop backdrop:bg-black/40 backdrop:backdrop-blur-[2px]"
+        className="m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-2xl border border-rule bg-surface p-0 text-body shadow-pop backdrop:bg-black/50"
       >
         <div className="relative p-6">
           <button
@@ -57,23 +57,24 @@ export const OpenOnGitHub = ({ url }: { url: string }) => {
           >
             <XIcon className="size-4" />
           </button>
-          <Logo className="size-8" />
-          <h2 id="sign-in-title" className="mt-5 text-lg font-semibold tracking-tight text-ink">
+          <Logo className="size-10" />
+          <h2 id="sign-in-title" className="mt-4 text-xl font-semibold text-ink">
             Track your open source journey
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-muted">
             Sign in with GitHub before you start, and FirstPR keeps a record of this issue and the ones after it.
           </p>
-          <ul className="mt-5 space-y-2.5 text-sm text-body">
+          <ul className="mt-5 space-y-2 text-sm text-body">
             {PERKS.map((perk) => (
-              <li key={perk} className="flex gap-2.5">
-                <CheckIcon className="mt-0.5 size-4 shrink-0 text-open" />
+              <li key={perk} className="flex items-start gap-2.5">
+                <CheckIcon className="mt-0.5 size-4 shrink-0 text-easy" />
                 {perk}
               </li>
             ))}
           </ul>
           <div className="mt-6 flex flex-col gap-2">
             <a href={signInUrl(location.pathname)} className={`${btnPrimary} h-11`}>
+              <GitHubIcon className="size-4" />
               Sign in with GitHub
             </a>
             <a href={url} target="_blank" rel="noreferrer" onClick={close} className={`${btnSecondary} h-11`}>
